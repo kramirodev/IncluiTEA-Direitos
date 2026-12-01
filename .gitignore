@@ -29,3 +29,8 @@ Thumbs.db
 # Configuracao de ferramenta (nao faz parte da entrega)
 opencode.jsonc
 docs/PLANO_DE_EXECUCAO.md
+
+# Pacote Python
+*.egg-info/
+dist/
+build/

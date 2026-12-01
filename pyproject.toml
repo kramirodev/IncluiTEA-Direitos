@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incluitea-direitos"
+version = "0.1.0"
+description = "Wizard de direitos para famílias atípicas (IncluiTEA-Direitos) — FastAPI + Jinja2 + HTMX"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Proprietário — trabalho acadêmico" }
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "pydantic-settings>=2.4",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "itsdangerous>=2.2",
+    "passlib[argon2]>=1.7",
+    "reportlab>=4.2",
+    "psycopg[binary]>=3.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27",
+    "ruff>=0.6",
+]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["templates/**/*", "static/**/*"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+# Os testes rodam contra SQLite isolado: nenhum serviço externo é necessário.
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["app", "tests"]
+exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+    "RUF001", # textos em pt-BR usam acentos e pontuação tipográfica
+    "RUF002",
+    "RUF003",
+    "B008",   # Depends(...) em assinatura é o padrão do FastAPI
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]

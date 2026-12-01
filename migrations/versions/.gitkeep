@@ -1,0 +1,2 @@
+# Diretório das migrations versionadas. Cada mudança de schema entra aqui
+# como um arquivo próprio (`alembic -c migrations/alembic.ini revision -m "..."`).

@@ -1,0 +1,52 @@
+name: incluitea-direitos
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-incluitea}
+      POSTGRES_USER: ${POSTGRES_USER:-incluitea}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-incluitea_dev}
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-incluitea} -d ${POSTGRES_DB:-incluitea}",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    # Acesso pelo host (psql/DBeaver): habilite se não houver outro Postgres na 5432.
+    # ports:
+    #   - "${POSTGRES_PORT:-5432}:5432"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      SECRET_KEY: ${SECRET_KEY:-dev-insecure-change-me}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-incluitea}:${POSTGRES_PASSWORD:-incluitea_dev}@db:5432/${POSTGRES_DB:-incluitea}
+      UPLOAD_DIR: /srv/app/instance/uploads
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-5}
+      SESSION_MAX_AGE: ${SESSION_MAX_AGE:-3600}
+      # SESSION_COOKIE_SECURE não é fixado aqui: o app deriva do APP_ENV
+      # (true em produção, false em desenvolvimento). Para forçar, defina a
+      # variável no serviço.
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - uploads:/srv/app/instance/uploads
+
+volumes:
+  db_data:
+  uploads:
