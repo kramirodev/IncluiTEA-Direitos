@@ -37,6 +37,8 @@ python -m pytest -q
 
 | Item | Caminho |
 |---|---|
+| **Artigo completo (PDF)** | [`docs/10-artigo/IAS_Artigo_Completo.pdf`](docs/10-artigo/IAS_Artigo_Completo.pdf) |
+| **Artigo completo (DOCX)** | [`docs/10-artigo/IAS_Artigo_Completo.docx`](docs/10-artigo/IAS_Artigo_Completo.docx) |
 | Regras de negócio (RN01–RN19) | [`docs/01-requisitos/regras-de-negocio.md`](docs/01-requisitos/regras-de-negocio.md) |
 | Requisitos funcionais (RF01–RF18) | [`docs/01-requisitos/requisitos-funcionais.md`](docs/01-requisitos/requisitos-funcionais.md) |
 | Requisitos não funcionais (RNF01–RNF12) | [`docs/01-requisitos/requisitos-nao-funcionais.md`](docs/01-requisitos/requisitos-nao-funcionais.md) |
