@@ -14,10 +14,12 @@ python -m uvicorn app.main:app --reload
 
 Abra <http://localhost:8000>.
 
-Usuário de demonstração:
+Usuários de demonstração (senha `1234` para ambos):
 
-- e-mail: `demo@incluitea.local`
-- senha: `Demo#Demo2026`
+- cuidador: `demo@incluitea.local`
+- admin: `admin@incluitea.local`
+
+> `1234` é senha de demonstração e não atende à política de 12 caracteres exigida no cadastro. Não use em produção.
 
 Com Docker:
 
