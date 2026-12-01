@@ -19,7 +19,7 @@ from starlette.staticfiles import StaticFiles
 from app.core.config import APP_NAME, APP_VERSION, Settings, get_settings
 from app.core.crypto import verificar_configuracao_criptografia
 from app.core.templates import APP_DIR
-from app.routers import auth, health
+from app.routers import auth, documentos, familia, health
 
 logger = logging.getLogger(__name__)
 
@@ -77,6 +77,8 @@ def create_app(config: Settings | None = None) -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(auth.router)
+    app.include_router(familia.router)
+    app.include_router(documentos.router)
 
     @app.get("/", include_in_schema=False)
     def raiz() -> JSONResponse:

@@ -1,0 +1,104 @@
+{% extends "interno/base.html" %}
+{% block titulo %}Documentos — IncluiTEA-Direitos{% endblock %}
+
+{% block conteudo %}
+<p><a href="/familia">Voltar para a família</a></p>
+<h1>Documentos</h1>
+<p>
+  Aceitamos PDF, JPG e PNG de até {{ max_upload_mb }} MB. O tipo é conferido pelo
+  conteúdo do arquivo, não pela extensão (RN11). O envio não garante aceite pelo órgão.
+</p>
+
+{% if erro %}
+  <div role="alert" aria-live="assertive">
+    <p><strong>Não foi possível anexar.</strong> {{ erro }}</p>
+  </div>
+{% endif %}
+
+<section aria-labelledby="titulo-anexar">
+  <h2 id="titulo-anexar">Anexar documento</h2>
+  <form action="/documentos" method="post" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+
+    <p>
+      <label for="tipo">Tipo do documento</label>
+      <select id="tipo" name="tipo" required>
+        <option value="">Escolha o tipo</option>
+        {% for tipo in tipos %}
+          <option value="{{ tipo }}" {% if valores.tipo == tipo %}selected{% endif %}>
+            {{ rotulos_tipo.get(tipo, tipo) }}
+          </option>
+        {% endfor %}
+      </select>
+    </p>
+
+    <p>
+      <label for="crianca_id">Criança (opcional)</label>
+      <select id="crianca_id" name="crianca_id">
+        <option value="">Documento da família</option>
+        {% for crianca in criancas %}
+          <option value="{{ crianca.id }}" {% if valores.crianca_id == crianca.id|string %}selected{% endif %}>
+            {{ crianca.iniciais }}
+          </option>
+        {% endfor %}
+      </select>
+    </p>
+
+    <p>
+      <label for="arquivo">Arquivo</label>
+      <input
+        id="arquivo"
+        name="arquivo"
+        type="file"
+        accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+        required
+        aria-describedby="dica-arquivo"
+      >
+      <small id="dica-arquivo">PDF, JPG ou PNG. Até {{ max_upload_mb }} MB.</small>
+    </p>
+
+    <p>
+      <label for="orgao_emissor">Quem emitiu? (opcional)</label>
+      <input id="orgao_emissor" name="orgao_emissor" type="text" maxlength="120" value="{{ valores.orgao_emissor }}">
+    </p>
+
+    <p>
+      <label for="emitido_em">Data do documento (opcional)</label>
+      <input id="emitido_em" name="emitido_em" type="date" value="{{ valores.emitido_em }}">
+    </p>
+
+    <p>
+      <label for="validade">Vale até (opcional)</label>
+      <input id="validade" name="validade" type="date" value="{{ valores.validade }}">
+      <small>Deixe em branco se não tiver validade. Documento vencido conta como pendência (RN15).</small>
+    </p>
+
+    <p><button type="submit">Anexar documento</button></p>
+  </form>
+</section>
+
+<section aria-labelledby="titulo-lista">
+  <h2 id="titulo-lista">Documentos da família</h2>
+  {% if documentos %}
+    <ul>
+      {% for documento in documentos %}
+        <li>
+          <p>
+            <strong>{{ rotulos_tipo.get(documento.tipo, documento.tipo) }}</strong>
+            · {{ rotulos_status.get(documento.status.value, documento.status.value) }}
+            · {{ documento.nome_arquivo }}
+            · {{ documento.tamanho_bytes }} bytes
+            {% if documento.validade %}· vale até {{ documento.validade|data }}{% endif %}
+          </p>
+          <form action="/documentos/{{ documento.id }}/remover" method="post">
+            <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+            <button type="submit">Remover</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Nenhum documento anexado ainda.</p>
+  {% endif %}
+</section>
+{% endblock %}

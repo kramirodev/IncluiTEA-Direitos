@@ -1,0 +1,84 @@
+{% extends "interno/base.html" %}
+{% block titulo %}Minha família — IncluiTEA-Direitos{% endblock %}
+
+{% block conteudo %}
+<h1>Minha família</h1>
+<p>
+  O município é obrigatório: ele orienta o encaminhamento local para UBS e CRAS.
+  O sistema não afirma disponibilidade local de terapia (RN19).
+</p>
+
+{% if erro %}
+  <div role="alert" aria-live="assertive">
+    <p><strong>Não foi possível salvar.</strong> {{ erro }}</p>
+  </div>
+{% endif %}
+
+<form action="/familia" method="post" novalidate>
+  <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+
+  <p>
+    <label for="municipio">Município</label>
+    <input
+      id="municipio"
+      name="municipio"
+      type="text"
+      autocomplete="address-level2"
+      maxlength="120"
+      required
+      value="{{ valores.municipio }}"
+      {% if erro %}aria-invalid="true" aria-describedby="erro-familia"{% endif %}
+    >
+  </p>
+
+  <p>
+    <label for="renda_mensal">Renda mensal da família (opcional)</label>
+    <input
+      id="renda_mensal"
+      name="renda_mensal"
+      type="text"
+      inputmode="decimal"
+      value="{{ valores.renda_mensal }}"
+      aria-describedby="dica-renda"
+    >
+    <small id="dica-renda">Use o valor em reais, como 1200,00. Serve para a renda por pessoa (RN02).</small>
+  </p>
+
+  <p>
+    <label for="num_membros">Quantas pessoas vivem da renda? (opcional)</label>
+    <input
+      id="num_membros"
+      name="num_membros"
+      type="number"
+      min="1"
+      max="50"
+      inputmode="numeric"
+      value="{{ valores.num_membros }}"
+    >
+  </p>
+
+  {% if erro %}<p id="erro-familia">{{ erro }}</p>{% endif %}
+
+  <p><button type="submit">Salvar família</button></p>
+</form>
+
+<section aria-labelledby="titulo-criancas">
+  <h2 id="titulo-criancas">Crianças</h2>
+  {% if criancas %}
+    <ul>
+      {% for crianca in criancas %}
+        <li>
+          <strong>{{ crianca.iniciais }}</strong> —
+          nascimento {{ crianca.data_nascimento|data }}
+          · <a href="/criancas/{{ crianca.id }}/editar">Editar</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Nenhuma criança cadastrada ainda. Você pode cadastrar quando precisar.</p>
+  {% endif %}
+  <p><a href="/criancas/nova">Cadastrar criança</a></p>
+</section>
+
+<p><a href="/documentos">Ver documentos</a></p>
+{% endblock %}

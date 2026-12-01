@@ -20,6 +20,10 @@ TIPO_COMPROVANTE_CADUNICO = "COMPROVANTE_CADUNICO"
 TIPO_CARTAO_SUS = "CARTAO_SUS"
 TIPO_DOCUMENTO_FOTO = "DOCUMENTO_FOTO"
 TIPO_CPF = "CPF"
+#: Encaminhamento da UBS/CER: exigido pela regra de Terapias no SUS e solicitado
+#: na correção do seed (T-042). É uma sétima natureza documental sobre a mesma
+#: tabela única; não altera o schema (``tipo`` já é ``varchar`` livre).
+TIPO_ENCAMINHAMENTO = "ENCAMINHAMENTO"
 
 TIPOS_DOCUMENTO: frozenset[str] = frozenset(
     {
@@ -29,6 +33,7 @@ TIPOS_DOCUMENTO: frozenset[str] = frozenset(
         TIPO_CARTAO_SUS,
         TIPO_DOCUMENTO_FOTO,
         TIPO_CPF,
+        TIPO_ENCAMINHAMENTO,
     }
 )
 

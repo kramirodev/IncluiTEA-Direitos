@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}IncluiTEA-Direitos{% endblock %}</title>
+  <meta name="description" content="Assistente de rastreio e requerimento de direitos sociais para famílias atípicas.">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+</head>
+<body>
+  <a href="#conteudo">Pular para o conteúdo</a>
+  <header>
+    <p><strong>IncluiTEA-Direitos</strong></p>
+    <nav aria-label="Navegação principal">
+      <a href="/familia">Minha família</a>
+      <a href="/documentos">Documentos</a>
+      <form action="/sair" method="post" style="display: inline">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <button type="submit">Sair</button>
+      </form>
+    </nav>
+  </header>
+
+  <main id="conteudo">
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>
+      Informação orientativa. O sistema não diagnostica TEA, não substitui laudo
+      médico e não garante deferimento de benefício (RN12).
+    </p>
+  </footer>
+</body>
+</html>
