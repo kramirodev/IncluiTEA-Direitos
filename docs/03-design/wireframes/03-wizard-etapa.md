@@ -1,4 +1,4 @@
-﻿# Tela 3 - Wizard, uma etapa
+# Tela 3 - Wizard, uma etapa
 
 > RF06, RF08 · RN01, RN02, RN13, RN14 · `design-system.md` §6.1, §6.2, §6.6, §6.7, §6.10
 > Rota proposta: `/pedidos/{id}/etapa/{n}` (a confirmar em T-027). Exemplo: etapa de renda do BPC.

@@ -1,4 +1,4 @@
-﻿# Tela 1 - Login e cadastro
+# Tela 1 - Login e cadastro
 
 > RF01, RF02 · RN07, RN09, RN16 · `design-system.md` §6.1, §6.2, §6.3
 > Rota proposta: `/entrar` e `/criar-conta` (a confirmar em T-027). Duas rotas, o mesmo layout.
@@ -48,7 +48,6 @@ Deixar a pessoa entrar ou criar a conta com o mínimo de leitura, sem parecer ca
 |  [Criar conta]                       |
 |                                      |
 |  (i) Informação orientativa.         |
-|  Regra vigente em 01/12/2026.        |
 |  Projeto acadêmico. Não é do governo.|
 +--------------------------------------+
 ```

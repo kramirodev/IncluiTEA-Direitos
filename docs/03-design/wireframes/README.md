@@ -1,4 +1,4 @@
-﻿# Wireframes - IncluiTEA-Direitos
+# Wireframes - IncluiTEA-Direitos
 
 > **Versão** 1.0 · **Data** 01/12/2026 · **Tarefa** T-031
 > **Dono** design-ux · **Base** `design-system.md` v1.0, RF01-RF15 e RF18, RN01-RN19
@@ -42,7 +42,6 @@
 |                                      |
 +--------------------------------------+
 | Informação orientativa.              |
-| Regra vigente em 01/12/2026.         |
 | Projeto acadêmico. Não é do governo. |
 +--------------------------------------+
 ```

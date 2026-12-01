@@ -1,4 +1,4 @@
-﻿# Tela 2 - Painel do responsável
+# Tela 2 - Painel do responsável
 
 > RF11 · RN04, RN10 · `design-system.md` §6.5, §6.8, §6.9, §6.10
 > Rota proposta: `/painel` (a confirmar em T-027).
@@ -27,7 +27,6 @@ Responder, em uma tela: **o que está em andamento, o que precisa de mim e qual 
 |  próximo passo.                      |
 |                                      |
 |  (i) Informação orientativa.         |
-|  Regra vigente em 01/12/2026.        |
 |                                      |
 |  +--------------------------------+  |
 |  |       Começar um pedido        |  |  <- acento
@@ -64,8 +63,7 @@ Responder, em uma tela: **o que está em andamento, o que precisa de mim e qual 
 |  | Ver o que fazer ->             |  |
 |  +--------------------------------+  |
 |                                      |
-|  Informação orientativa. Regra       |
-|  vigente em 01/12/2026.              |
+|  Informação orientativa.             |
 |  Projeto acadêmico. Não é do governo.|
 +--------------------------------------+
 ```
@@ -151,12 +149,12 @@ Responder, em uma tela: **o que está em andamento, o que precisa de mim e qual 
 |---|---|---|
 | A1 | Ordem da lista | (1) prazo de recurso vencendo ou vencido, (2) falta documento, (3) em análise, (4) em preenchimento, (5) concluído/aprovado. Dentro do grupo, o mais recente primeiro. Itens não pulam de lugar durante a sessão sem recarregar. |
 | A2 | Toque no cartão | Abre o pedido (RF18/RF13, fora desta rodada). O cartão tem foco visível e nome acessível com criança + benefício + status. |
-| A3 | "Começar um pedido" | Abre a escolha do direito e inicia o wizard (RF06). Se já existe requerimento ativo para a criança e o benefício, o sistema abre o existente (RN01), não cria duplicata. |
+| A3 | "Começar um pedido" | Abre o wizard no primeiro passo (RF06); se houver mais de um direito, o primeiro passo escolhe o benefício, dentro do próprio wizard. Se já existe requerimento ativo para a criança e o benefício, o sistema abre o existente (RN01), não cria duplicata. |
 | A4 | Prazo | Calculado no servidor (RN10). Formato "Faltam 9 dias · até 12/03/2026"; com 0 dias, "O prazo termina hoje"; negativo, "O prazo terminou" + Defensoria/MP. |
 | A5 | Sessão expirada | Diálogo "Você ficou muito tempo sem usar esta conta." com "Entrar de novo" (primário) e "Sair" (texto). O fundo fica inerte. |
 | A6 | Erro de rede | O alerta de erro; "Tentar de novo" refaz a busca. Não invente dados em cache. |
 | A7 | Atualização | Sem polling e sem auto-refresh; a lista atualiza ao voltar para a tela ou ao tocar em "Tentar de novo". |
-| A8 | Muitos pedidos | A lista cresce em uma coluna. Sem carrossel, sem abas, sem filtro na v1. Se passar de 10, o backend pagina e a tela mostra "Carregar mais" (a especificar na T-027). |
+| A8 | Muitos pedidos | A lista cresce em uma coluna. Sem carrossel, sem abas, sem filtro na v1. Paginação e limite não foram definidos nesta rodada; ficam para T-027. Não invente rolagem infinita. |
 
 ## 8. Estados
 

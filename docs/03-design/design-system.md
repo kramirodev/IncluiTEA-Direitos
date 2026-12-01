@@ -1,4 +1,4 @@
-﻿# Design System - IncluiTEA-Direitos
+# Design System - IncluiTEA-Direitos
 
 > **Versão** 1.0 · **Data** 01/12/2026 · **Tarefa** T-030
 > **Dono** design-ux · **Status** proposta para aval do supervisor
@@ -11,7 +11,7 @@ Este documento é **normativo** para a aparência. Em conflito: RF/RN vencem sob
 
 ## 0. Em uma frase
 
-**O IncluiTEA-Direitos deve parecer um documento de família bem composto [[EM]] papel quente, tinta firme, uma ação por tela [[EM]] e não um app de bem-estar.**
+**O IncluiTEA-Direitos deve parecer um documento de família bem composto — papel quente, tinta firme, uma ação por tela — e não um app de bem-estar.**
 
 Quatro princípios, nesta ordem:
 
@@ -47,7 +47,7 @@ Uma **pasta de documentos com prazos**. A metáfora não é "diário de saúde",
 | 1 | **Uma cor de destaque por tela**, só na ação principal preenchida | Contar elementos com `--color-accent` na tela: no máximo 1 preenchimento |
 | 2 | **Cor nunca é o único sinal** | Todo estado tem ícone + palavra; todo link tem sublinhado ou contexto |
 | 3 | **Nada decorativo** | Se o elemento não ajuda a decidir, conferir ou navegar, sai |
-| 4 | **Alvo de toque de 44x44 px** | Medir a área clicável, não o desenho |
+| 4 | **Alvo de toque de 44 × 44 px** | Medir a área clicável, não o desenho |
 | 5 | **Corpo em 18 px** e uma pergunta por tela | Inspeção a 360 px e com fonte em 200% |
 | 6 | **Sem promessa e sem diagnóstico** | Revisão de copy + aviso orientativo em toda tela de benefício |
 | 7 | **Sem gradiente, sem blur, sem vidro** | Busca por `gradient`, `backdrop-filter`, `filter: blur` no CSS |
@@ -74,8 +74,8 @@ A paleta é escrita em **OKLCH** (L = luminosidade perceptual 0-1, C = croma, H 
 
 | Família | Matiz (H) | Papel | Croma máxima |
 |---|---|---|---|
-| Marca [[EM]] verde-azulado profundo | 190 | identidade, link, progresso, informação | 0.085 |
-| Acento [[EM]] terracota | 45 (claro) / 55 (escuro) | **apenas** a ação principal | 0.135 |
+| Marca — verde-azulado profundo | 190 | identidade, link, progresso, informação | 0.085 |
+| Acento — terracota | 45 (claro) / 55 (escuro) | **apenas** a ação principal | 0.135 |
 | Neutros quentes | 60-85 | papel, superfície, tinta, linha | 0.022 |
 | Sucesso | 150-152 | concluído, aprovado | 0.100 |
 | Alerta | 72-80 | prazo, pendência | 0.105 |
@@ -86,9 +86,9 @@ Regras de construção:
 - **Nenhum gradiente.** Preenchimento chapado. Gradiente só existiria para representar dado (não há gráfico no escopo).
 - **Nenhum blur/glass.** Sobreposição usa `--color-overlay` chapado com alfa; diálogo é superfície opaca.
 - **Hex é fallback, não fonte.** O `tokens.css` declara o hex e troca por OKLCH dentro de `@supports (color: oklch(0 0 0))`, para Android antigo não herdar transparente.
-- **Croma é limitado ao gamut sRGB.** Onde o valor pedido saía do gamut, o croma foi reduzido (registrado na tabela). Nenhuma cor "quase fora" depende do monitor.
+- **Croma é limitado ao gamut sRGB.** O hex ao lado é o resultado já dentro do gamut; onde houve redução, a diferença é imperceptível e não altera a razão em mais de 0,01. Nenhuma cor "quase fora" depende do monitor.
 
-### 2.2 Tema claro [[EM]] primitivas
+### 2.2 Tema claro — primitivas
 
 | Token | OKLCH | Hex | Papel | Onde pode aparecer |
 |---|---|---|---|---|
@@ -118,7 +118,7 @@ Regras de construção:
 | `--color-focus` | `oklch(0.235 0.016 60)` | `#241C17` | anel de foco | outline de qualquer elemento focável |
 | `--color-overlay` | `oklch(0.180 0.020 60 / 0.55)` | `#180F09` a 55% | véu de diálogo | atrás de diálogo |
 
-### 2.3 Tema escuro [[EM]] primitivas
+### 2.3 Tema escuro — primitivas
 
 O escuro é **marrom-preto quente**, não cinza-azulado e não `#000`. Superfícies sobem por tom; a sombra quase não desenha (ver §5).
 
@@ -150,7 +150,7 @@ O escuro é **marrom-preto quente**, não cinza-azulado e não `#000`. Superfíc
 | `--color-focus` | `oklch(0.950 0.012 85)` | `#F2EEE6` | anel de foco |
 | `--color-overlay` | `oklch(0.100 0.010 60 / 0.72)` | `#050302` a 72% | véu de diálogo |
 
-### 2.4 Cotas de cor [[EM]] a regra de "uma cor de destaque por tela"
+### 2.4 Cotas de cor — a regra de "uma cor de destaque por tela"
 
 **Acento é ação, não personalidade.** Ele não decora, não destaca título e não marca status. Ele só existe no preenchimento do **único controle primário da tela**.
 
@@ -193,7 +193,7 @@ O prazo de recurso é um **segundo dado**, não um segundo estado: aparece como 
 
 **Meta.** Texto normal: 4,5:1. Texto grande (>= 24 px, ou >= 18,66 px em negrito): 3:1. Limite de controle e indicador: 3:1. O produto adota 4,5:1 para **todo** texto, inclusive o grande, e reserva 3:1 para componentes.
 
-#### Texto normal [[EM]] tema claro
+#### Texto normal — tema claro
 
 | Primeiro plano | Fundo | Hex | Razão | Mínimo | Uso |
 |---|---|---|---|---|---|
@@ -217,7 +217,7 @@ O prazo de recurso é um **segundo dado**, não um segundo estado: aparece como 
 | `danger` | `danger-soft` | `#A12628` / `#FFE9E6` | **6,36:1** | 4,5 | selo e aviso de erro |
 | `ink` | `accent-soft` | `#241C17` / `#FDEBDF` | **14,37:1** | 4,5 | bloco de contexto da ação |
 
-#### Texto normal [[EM]] tema escuro
+#### Texto normal — tema escuro
 
 | Primeiro plano | Fundo | Hex | Razão | Mínimo | Uso |
 |---|---|---|---|---|---|
@@ -241,7 +241,7 @@ O prazo de recurso é um **segundo dado**, não um segundo estado: aparece como 
 | `danger` | `danger-soft` | `#F69B94` / `#381E1C` | **7,31:1** | 4,5 | selo e aviso de erro |
 | `ink` | `accent-soft` | `#F2EEE6` / `#392316` | **12,75:1** | 4,5 | bloco de contexto da ação |
 
-#### Texto grande [[EM]] verificação de 3:1 (SC 1.4.3)
+#### Texto grande — verificação de 3:1 (SC 1.4.3)
 
 Texto grande é >= 24 px, ou >= 18,66 px com peso >= 700. Na prática, todos os tokens de texto já passam de 4,5:1, então o critério de 3:1 é atendido com folga. A tabela registra os pares em que o texto grande realmente aparece:
 
@@ -255,7 +255,7 @@ Texto grande é >= 24 px, ou >= 18,66 px com peso >= 700. Na prática, todos os 
 
 **Nenhum texto usa 3:1 como desculpa.** O piso do produto é 4,5:1; 3:1 fica reservado a borda, ícone e indicador.
 
-#### Componentes e limites [[EM]] 3:1 (SC 1.4.11)
+#### Componentes e limites — 3:1 (SC 1.4.11)
 
 | Elemento | Claro | Escuro | Mínimo | Situação |
 |---|---|---|---|---|
@@ -263,6 +263,7 @@ Texto grande é >= 24 px, ou >= 18,66 px com peso >= 700. Na prática, todos os 
 | Borda de campo `line-strong` / `surface` | 3,59:1 | 3,53:1 | 3,0 | passa |
 | Borda de campo `line-strong` / `surface-2` | 3,12:1 | 3,11:1 | 3,0 | passa |
 | Botão primário `accent` / `paper` (limite do controle) | 4,76:1 | 8,68:1 | 3,0 | passa |
+| Botão primário `accent` / `surface` (limite do controle) | 5,05:1 | 8,08:1 | 3,0 | passa |
 | Progresso `brand` / trilho `surface-2` | 7,62:1 | 9,38:1 | 3,0 | passa |
 | Ícone de erro `danger` / `paper` | 6,88:1 | 9,22:1 | 3,0 | passa |
 | Anel de foco `focus` / `paper` | 15,50:1 | 16,67:1 | 3,0 | passa |
@@ -275,6 +276,7 @@ Texto grande é >= 24 px, ou >= 18,66 px com peso >= 700. Na prática, todos os 
 | `ink-disabled` / `surface-2` | 3,39:1 nos dois temas | Mesmo caso: botão desativado. O motivo do bloqueio vai em `ink-2`, fora do botão. |
 | Anel de foco desenhado direto sobre `accent` | 3,26:1 (claro) / 1,92:1 (escuro) | **Proibido desenhar sem afastamento.** O foco usa `outline` de 2 px com `outline-offset` de 2 px; o anel encosta no papel, não no acento. |
 | `line` / `paper` | 1,33:1 (claro) | Divisória puramente decorativa; não identifica controle nem transmite informação. Borda de campo usa `line-strong`. |
+| Acento `#B05323` e erro `#A12628` | matizes próximos (45 e 25) | São parecidos de propósito? Não. O erro nunca preenche botão e sempre tem ícone + palavra; o acento só aparece no botão primário. Se o teste de campo mostrar confusão, escureça o erro para matiz 15 e refaça a tabela. |
 
 ---
 
@@ -359,7 +361,7 @@ Ritmo vertical: **rótulo -> campo 8; campo -> ajuda 8; campo -> erro 8; grupo -
 
 - **Mobile-first em 360 px**, testado também em 320 px (reflow, SC 1.4.10).
 - **Sem navegação inferior.** O fluxo tem no máximo 3 destinos (painel, pedido, documento); uma barra inferior com ícones sem rótulo piora o letramento. Navegação é "Voltar" + link de saída.
-- **Header de 56 px, estático.** Não fica fixo: em tela pequena, header fixo come roubar 56 px de leitura.
+- **Header de 56 px de altura mínima, estático.** Não fica fixo: em tela pequena, header fixo come roubar 56 px de leitura.
 - **Barra de ação fixa só no wizard** (uma pergunta por tela). Em formulários longos (upload), a ação fica no fim do conteúdo para não cobrir o campo quando o teclado abre.
 - **`padding-bottom` de 24 px + `--safe-bottom`** em qualquer barra fixa; `scroll-padding-bottom` equivalente para o foco não ficar escondido (SC 2.4.11).
 
@@ -367,15 +369,15 @@ Ritmo vertical: **rótulo -> campo 8; campo -> ajuda 8; campo -> erro 8; grupo -
 
 | Elemento | Área mínima | Observação |
 |---|---|---|
-| Botão primário e secundário | 52 x 52 px | largura total no celular |
-| Botão pequeno / "Sair" / "Voltar" | 44 x 44 px | pode ter aparência de texto |
-| Campo de texto e select | 52 px de altura | altura fixa, não `line-height` |
-| Checkbox / radio | 44 x 44 px de área | desenho de 24 px dentro |
+| Botão primário e secundário | 52 px de altura mínima | largura total no celular |
+| Botão pequeno / "Sair" / "Voltar" | 44 × 44 px | pode ter aparência de texto |
+| Campo de texto e select | 52 px de altura mínima | cresce com a fonte; não use `height` fixo |
+| Checkbox / radio | 44 × 44 px de área | desenho de 24 px dentro |
 | Linha de documento clicável | 64 px de altura | alvo inteiro, não só o texto |
 | Link isolado | 44 px de altura | padding vertical, sem `display: inline` |
 | Link dentro de frase | isento (SC 2.5.8) | sublinhado e espaçamento normal |
 
-**Mínimo legal:** 24 x 24 px (SC 2.5.8, AA). **Decisão do produto:** 44 x 44 px, equivalente ao SC 2.5.5 (AAA). Não há exceção para ícone, "x" de fechar ou seta de voltar.
+**Mínimo legal:** 24 × 24 px (SC 2.5.8, AA). **Decisão do produto:** 44 × 44 px, equivalente ao SC 2.5.5 (AAA). Não há exceção para ícone, "x" de fechar ou seta de voltar.
 
 ---
 
@@ -426,13 +428,13 @@ Luz vem de cima; a sombra é quente (marrom), nunca cinza-azulada. Três níveis
 
 ### 6.1 Botão
 
-**Anatomia:** rótulo (18 px/600) + ícone opcional de 20 px (só se ajudar a reconhecer a ação). Altura 52 px; padding horizontal 20; raio 6; largura total no celular.
+**Anatomia:** rótulo (18 px/600) + ícone opcional de 20 px (só se ajudar a reconhecer a ação). Altura mínima de 52 px; padding horizontal 20; raio 6; largura total no celular.
 
 | Variante | Aparência | Uso | Estados |
 |---|---|---|---|
 | Primário | fundo `accent`, texto `on-accent`, sem borda | **1 por tela**, a ação que faz avançar | hover `accent-strong`; pressed `accent-strong` + `translateY(1px)` 80 ms; focus anel; loading; disabled |
 | Secundário | fundo `surface`, borda `line-strong`, texto `ink` | ação alternativa que não é o caminho principal | hover `surface-2`; focus; disabled |
-| Texto (ghost) | sem fundo, texto `brand`, altura 44 | "Voltar", "Salvar e sair", "Ver detalhes" | hover sublinhado; focus |
+| Texto (ghost) | sem fundo, texto `brand`, altura mínima de 44 | "Voltar", "Salvar e sair", "Ver detalhes" | hover sublinhado; focus |
 | Destrutivo em texto | texto `danger`, sem fundo | "Remover arquivo" | confirmação em diálogo antes de executar |
 
 Regras:
@@ -445,11 +447,11 @@ Regras:
 
 ### 6.2 Campo de texto
 
-**Anatomia (de cima para baixo):** rótulo 18/600 -> campo 52 px -> ajuda 14,4/`ink-2` -> erro 14,4/`danger` com ícone.
+**Anatomia (de cima para baixo):** rótulo 18/600 -> campo com altura mínima de 52 px -> ajuda 14,4/`ink-2` -> erro 14,4/`danger` com ícone.
 
 | Propriedade | Especificação |
 |---|---|
-| Altura | 52 px (não usar `line-height` para simular) |
+| Altura | mínima de 52 px, cresce com a fonte (não usar `line-height` para simular) |
 | Padding | 14 px vertical, 16 px horizontal |
 | Borda | 1 px `line-strong`; raio 4; fundo `surface` |
 | Texto | 18 px; `ink`; números tabulares quando for valor/data |
@@ -467,16 +469,16 @@ Regras:
 
 ### 6.3 Checkbox e radio
 
-- Desenho de 24 x 24 px, área clicável de 44 x 44 px, rótulo de 18 px alinhado ao topo, gap de 12 px.
+- Desenho de 24 × 24 px, área clicável de 44 × 44 px, rótulo de 18 px alinhado ao topo, gap de 12 px.
 - Marcado: preenchimento `brand`, check branco; foco no desenho, com anel.
 - **Consentimento não é switch.** Use checkbox com rótulo completo; o texto do termo é link sublinhado.
-- Grupo de rádio em `fieldset` + `legend` de 18/600; erro do grupo usa `aria-describedby` e borda apenas no primeiro item? Não: a mensagem do grupo fica abaixo do `fieldset`, com ícone.
+- Grupo de rádio em `fieldset` + `legend` de 18/600; o erro do grupo usa `aria-describedby` e uma mensagem abaixo do `fieldset`, com ícone.
 - Toque no rótulo inteiro marca; nunca exija toque no quadrado.
 
 ### 6.4 Select
 
 - **Select nativo.** Em celular, o seletor do sistema é mais acessível e mais rápido que lista customizada.
-- Altura 52; mesma borda e foco do campo; seta de 20 px é funcional (indica que abre).
+- Altura mínima de 52; mesma borda e foco do campo; seta de 20 px é funcional (indica que abre).
 - Rótulo acima; opção vazia inicial só se o campo for opcional ("Escolha").
 - Não use select para 2 opções (use rádio) nem para mais de 15 itens (reveja o modelo).
 - Em erro, mesma mensagem e `aria-invalid`.
@@ -563,9 +565,10 @@ Regras: o selo **não é botão**; não recebe foco; não usa só cor; não usa 
 ### 6.12 Header, rodapé e skip link
 
 - **Skip link** como primeiro elemento focável: "Pular para o conteúdo", visível só no foco, fundo `paper`, texto `brand`, 44 px, `z-index: --z-skip`.
-- **Header** de 56 px, estático, fundo `paper`, borda inferior 1 px `line`. Marca em Literata 22,5/600 `ink`; "Sair" como botão de texto 44 px à direita.
+- **Header** de 56 px de altura mínima, estático, fundo `paper`, borda inferior 1 px `line`. Marca em Literata 22,5/600 `ink`; "Sair" como botão de texto 44 px à direita.
+- **Marca tipográfica, sem símbolo.** "IncluiTEA" em Literata 22,5/600, `ink`, sem caixa-alta e sem ícone. O nome completo "IncluiTEA Direitos" aparece só no `<title>` e no rodapé; não invente logotipo, brasão ou selo.
 - **Rodapé** com o aviso orientativo completo, a versão da regra quando houver, e a frase "Este site é um projeto acadêmico. Não é do governo." em 14,4/`ink-2`.
-- O aviso **curto** ("Informação orientativa. Regra de 01/12/2026.") também aparece logo abaixo do título nas telas de benefício; o rodapé repete o texto completo. Isso atende RN12 sem esconder o aviso no fim de uma lista longa.
+- O aviso **curto** ("Informação orientativa. Regra vigente em 01/12/2026.") também aparece logo abaixo do título nas telas que aplicam uma versão específica; o rodapé repete o texto completo. Isso atende RN12 sem esconder o aviso no fim de uma lista longa.
 
 ### 6.13 Upload de arquivo
 
@@ -577,7 +580,11 @@ Regras: o selo **não é botão**; não recebe foco; não usa só cor; não usa 
 - Erro: mensagem específica ao lado do campo, com ícone; o arquivo escolhido permanece para nova tentativa quando possível.
 - Sucesso: bloco de resultado com `check`, "Documento enviado", status "Em análise" e a ação "Voltar ao checklist".
 
-### 6.14 Links e texto de apoio
+### 6.14 Bloco de contexto da ação
+
+Fundo `accent-soft`, texto `ink`, padding 16, raio 6, **sem** ícone de alerta. No máximo 1 por tela, imediatamente acima do botão primário, para resumir o que vai acontecer (ex.: "Você vai gerar o PDF e a declaração"). Não é aviso orientativo, não é erro e não usa texto `accent`.
+
+### 6.15 Links e texto de apoio
 
 - Link no corpo: `brand` + sublinhado; `hover` `brand-strong`; `visited` não muda de cor (evita confundir com alerta).
 - Texto de apoio: 14,4/`ink-2`, entrelinha 1,45; nunca centralizado em bloco longo.
@@ -678,15 +685,25 @@ Proibido na interface, no PDF e nos textos:
 - "O sistema aprovou/negou"; quem decide é o órgão.
 - "Resolva em 1 clique"; o produto organiza, não protocola.
 
-**Aviso curto** (abaixo do h1, 14,4/`ink-2`, com `info` de 16 px):
+**Aviso curto** (abaixo do h1, 14,4/`ink-2`, com `info` de 16 px), quando a tela aplica uma versão específica:
 > Informação orientativa. Regra vigente em 01/12/2026.
 
+Em tela de lista ou de login, não fixe uma data: use só "Informação orientativa".
+
 **Aviso completo** (rodapé, 14,4/`ink-2`):
-> As informações deste site são orientativas. Elas não substituem a análise do órgão público e não garantem aprovação. Regra usada: versão vigente em 01/12/2026. Este site é um projeto acadêmico e não é do governo.
+> As informações deste site são orientativas. Elas não substituem a análise do órgão público e não garantem aprovação. A versão da regra usada aparece no checklist e no PDF. Este site é um projeto acadêmico e não é do governo.
 
 - Em checklist e PDF, o aviso aparece **também** junto ao botão de emissão, porque é ali que a pessoa pode confundir o documento com uma decisão.
-- A data vem da versão da regra gravada no requerimento (RN06), não do relógio do navegador.
+- A data vem da versão da regra gravada no requerimento (RN06), não do relógio do navegador. Em uma lista com pedidos de versões diferentes, não mostre uma data única.
 - Dúvida clínica ou jurídica é encaminhada à rede (UBS, Defensoria, MP), nunca respondida pelo produto.
+
+### 10.2.1 Elemento-assinatura: a linha de vigência
+
+Nas telas de benefício, a versão da regra **não é um banner**. É uma linha de 1 px (`line`) com um ícone `info` de 16 px em `brand` e texto de 14,4 px em `ink-2`, imediatamente abaixo do `h1`:
+
+> Informação orientativa · Regra vigente em 01/12/2026
+
+Sem fundo, sem borda, sem botão de fechar. É o equivalente visual a uma nota de rodapé de documento; o texto completo fica no rodapé. No PDF, a mesma ideia vira "Regra usada: versão de 01/12/2026". Esse é o único motivo gráfico recorrente do produto além da tipografia e das réguas de lista.
 
 ### 10.3 Botões e links
 

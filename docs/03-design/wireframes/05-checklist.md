@@ -1,4 +1,4 @@
-﻿# Tela 5 - Checklist do pedido
+# Tela 5 - Checklist do pedido
 
 > RF09 · RN04, RN05, RN19 · `design-system.md` §6.5, §6.6, §6.7, §6.8, §6.9
 > Rota proposta: `/pedidos/{id}/checklist` (a confirmar em T-027).
@@ -57,12 +57,13 @@ Mostrar **o que falta**, **onde obter** e **por que ainda não dá para gerar o 
 |                                      |
 |  Prontos (4)                         |
 |  (v) RG do responsável       Ver     |
-|  (v) CadÚnico (Cadastro Único)       |
+|  (v) Comprovante do CadÚnico         |
+|      (Cadastro Único)                |
 |  (v) Laudo anterior          Ver     |
 |  (v) Comprovante de endereço Ver     |
 |                                      |
 |  Opcionais (1)                       |
-|  Relatório escolar                  |
+|  Relatório escolar                   |
 |                                      |
 |  [Gerar PDF]  desabilitado           |
 |  Falta 2 documentos obrigatórios.    |
@@ -78,7 +79,7 @@ Mostrar **o que falta**, **onde obter** e **por que ainda não dá para gerar o 
 
 - **Ordem:** falta primeiro, depois pronto, depois opcional. Dentro de "falta", o vencido antes do nunca enviado (o vencido é uma perda).
 - O nome do documento é forte (18/600); o motivo e o órgão ficam em 14,4/`ink-2`; o link "Enviar" é `brand`, 44 px.
-- "Obter na UBS" e "Obter no CRAS" vêm do campo `orgao` do benefício (RN19). **Não** afirme que existe vaga, terapia ou serviço naquele território; o texto é ponto de atenção, não promessa.
+- "Obter na UBS" e "Obter no CRAS" são **exemplos** do valor do campo `orgao` do benefício (RN19); o valor real vem do cadastro do benefício, não do desenho. O texto não afirma que a UBS emite laudo nem que existe vaga, terapia ou serviço naquele território.
 - A sigla é expandida na primeira aparição na tela: "UBS (Unidade Básica de Saúde)", "CRAS (Centro de Referência de Assistência Social)", "CadÚnico (Cadastro Único)". Se o backend já entregar o nome expandido, não repita.
 - "Ver" nas linhas prontas só existe se houver destino real (visualizar/baixar o arquivo, conforme T-027). Enquanto não houver, a linha fica sem ação e sem link morto.
 - **"Gerar PDF" desabilitado não é um botão inerte:** use `aria-disabled="true"` com `aria-describedby` apontando para "Falta 2 documentos obrigatórios."; o motivo fica visível ao lado, não só em tooltip.

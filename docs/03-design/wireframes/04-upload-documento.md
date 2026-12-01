@@ -1,4 +1,4 @@
-﻿# Tela 4 - Upload de documento
+# Tela 4 - Upload de documento
 
 > RF07 · RN11, RN15 · `design-system.md` §6.2, §6.4, §6.6, §6.10, §6.13
 > Rota proposta: `/pedidos/{id}/documentos/enviar` (a confirmar em T-027). Um arquivo por envio.
@@ -72,6 +72,7 @@ Enviar um documento com o mínimo de metadados, deixando claro **o que é aceito
 ```
 
 - O contexto "Para M.S. · BPC (Benefício de Prestação Continuada)" expande a sigla na primeira aparição. Sem nome completo da criança (RN18).
+- Se a tela for aberta pelo checklist, o tipo vem selecionado; se for aberta direto, o select começa em "Escolha o documento." e não deixa enviar sem escolha.
 - "Escolher arquivo" é botão secundário; o input de arquivo é acessível por teclado e por leitor de tela. **Arrastar não é obrigatório** (SC 2.5.7).
 - "Até 10 MB" vem da configuração do backend (DSN-10); se o limite mudar, o texto muda junto.
 - Os metadados ficam sob "Sobre o documento", um grupo só. O envio é uma tarefa, não um questionário; ainda assim, são 3 campos no máximo.
@@ -122,8 +123,8 @@ Enviar um documento com o mínimo de metadados, deixando claro **o que é aceito
 |  +--------------------------------+  |
 |  [Enviar outro documento]            |
 |                                      |
-|  (i) O documento será conferido pelo |
-|  órgão. O envio não garante aceite.  |
+|  (i) O órgão analisa o pedido.        |
+|  O envio não garante aceite.          |
 ```
 
 - O formulário é substituído pelo resultado; não deixe os dois na tela.

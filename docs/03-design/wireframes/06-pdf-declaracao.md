@@ -1,4 +1,4 @@
-﻿# Tela 6 - PDF e declaração
+# Tela 6 - PDF e declaração
 
 > RF10 · RN05, RN06, RN12 · `design-system.md` §6.1, §6.5, §6.6, §6.10
 > Rota proposta: `/pedidos/{id}/documento` (a confirmar em T-027).
@@ -50,7 +50,7 @@ Explicar **o que a pessoa está baixando**, **o que ela ainda precisa fazer à m
 |     no checklist.                    |
 |                                      |
 |  (i) Informação orientativa.         |
-|  Regra vigente em 01/12/2026.        |
+|  A versão usada está acima.          |
 |  Projeto acadêmico. Não é do governo.|
 |                                      |
 |  +--------------------------------+  |
