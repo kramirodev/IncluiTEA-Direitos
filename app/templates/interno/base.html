@@ -6,29 +6,35 @@
   <title>{% block titulo %}IncluiTEA-Direitos{% endblock %}</title>
   <meta name="description" content="Assistente de rastreio e requerimento de direitos sociais para famílias atípicas.">
   <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body>
-  <a href="#conteudo">Pular para o conteúdo</a>
-  <header>
-    <p><strong>IncluiTEA-Direitos</strong></p>
-    <nav aria-label="Navegação principal">
-      <a href="/familia">Minha família</a>
-      <a href="/documentos">Documentos</a>
-      <form action="/sair" method="post" style="display: inline">
-        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
-        <button type="submit">Sair</button>
-      </form>
-    </nav>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="topo__interno">
+      <a class="marca" href="/painel">Inclui<span>TEA</span>-Direitos</a>
+      <nav class="nav" aria-label="Navegação principal">
+        <a href="/painel">Painel</a>
+        <a href="/documentos">Documentos</a>
+        <a href="/familia">Minha família</a>
+        <form action="/sair" method="post">
+          <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+          <button type="submit" class="botao botao--secundario">Sair</button>
+        </form>
+      </nav>
+    </div>
   </header>
 
-  <main id="conteudo">
+  <main id="conteudo" class="conteudo">
     {% block conteudo %}{% endblock %}
   </main>
 
-  <footer>
+  <footer class="rodape">
     <p>
-      Informação orientativa. O sistema não diagnostica TEA, não substitui laudo
-      médico e não garante deferimento de benefício (RN12).
+      Informação orientativa. O sistema não diagnostica TEA, não substitui laudo médico
+      e não garante deferimento de benefício. Em caso de negativa, procure a Defensoria
+      Pública ou o Ministério Público.
     </p>
   </footer>
 </body>

@@ -1,0 +1,109 @@
+{% extends "interno/base.html" %}
+{% block titulo %}{{ requerimento.beneficio.nome }} — IncluiTEA-Direitos{% endblock %}
+
+{% block conteudo %}
+<a class="link-voltar" href="/painel">Voltar ao painel</a>
+
+<div class="cartao__topo">
+  <div>
+    <p class="olho">Pedido de {{ requerimento.crianca.iniciais }}</p>
+    <h1>{{ requerimento.beneficio.nome }}</h1>
+    <p class="secundario pequeno">{{ requerimento.beneficio.orgao }} · regra v{{ requerimento.versao_regra.numero }}</p>
+  </div>
+  <span class="selo {% if requerimento.status.value == 'CONCLUIDO' %}selo--ok{% elif requerimento.status.value == 'INDEFERIDO' %}selo--erro{% else %}selo--atencao{% endif %}">
+    {{ rotulo_status }}
+  </span>
+</div>
+
+<ol class="passos" aria-label="Etapas do pedido">
+  <li class="passo {% if pode_pdf %}passo--feito{% else %}passo--atual{% endif %}">
+    <strong>1. Documentos</strong>
+    {{ itens_ok }} de {{ itens_total }} anexados
+  </li>
+  <li class="passo {% if avaliacao and pode_pdf %}passo--feito{% elif avaliacao %}passo--atual{% endif %}">
+    <strong>2. Análise</strong>
+    {% if avaliacao %}Elegibilidade avaliada{% else %}Ainda não avaliada{% endif %}
+  </li>
+  <li class="passo {% if requerimento.declaracoes %}passo--feito{% elif pode_pdf %}passo--atual{% endif %}">
+    <strong>3. PDF</strong>
+    {% if requerimento.declaracoes %}Emitido{% elif pode_pdf %}Pronto para emitir{% else %}Aguardando documentos{% endif %}
+  </li>
+</ol>
+
+<section class="cartao" aria-labelledby="checklist">
+  <h2 id="checklist">Checklist de documentos</h2>
+  <p class="pequeno secundario">
+    Cada item abaixo vem da regra vigente. Anexe em <a href="/documentos">Documentos</a> e volte para reavaliar.
+  </p>
+  <ul class="lista">
+    {% for item in itens %}
+      <li>
+        <span class="marca-check {% if item.concluido() %}marca-check--ok{% else %}marca-check--pendente{% endif %}" aria-hidden="true">
+          {% if item.concluido() %}✓{% else %}○{% endif %}
+        </span>
+        <span class="lista__texto">
+          <strong>{{ item.descricao }}</strong>
+          <span class="pequeno secundario">
+            {% if item.concluido() %}Anexado{% else %}Pendente{% endif %}
+            {% if item.obrigatorio %} · obrigatório{% else %} · opcional{% endif %}
+          </span>
+        </span>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if avaliacao %}
+  <section class="cartao" aria-labelledby="analise">
+    <h2 id="analise">Como a análise foi feita</h2>
+    <ul class="lista">
+      {% for resultado in avaliacao.resultados %}
+        <li>
+          <span class="marca-check {% if resultado.atende %}marca-check--ok{% else %}marca-check--pendente{% endif %}" aria-hidden="true">
+            {% if resultado.atende %}✓{% else %}○{% endif %}
+          </span>
+          <span class="lista__texto">
+            <strong>{{ resultado.motivo }}</strong>
+            <span class="pequeno secundario">
+              {{ resultado.valor_apurado }}{% if resultado.limite_aplicado %} · limite {{ resultado.limite_aplicado }}{% endif %}
+            </span>
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+<section class="cartao">
+  <h2>Próximo passo</h2>
+  {% if pode_pdf %}
+    <p>Documentos completos. Gere o PDF, imprima e leve ao órgão com os originais.</p>
+    <div class="acoes">
+      <a class="botao" href="/requerimentos/{{ requerimento.id }}/pdf">Gerar PDF</a>
+      <form action="/requerimentos/{{ requerimento.id }}/avaliar" method="post">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <button type="submit" class="botao botao--secundario">Reavaliar</button>
+      </form>
+    </div>
+  {% else %}
+    <p>
+      Faltam documentos obrigatórios. Anexe os pendentes e reavalie — o PDF só é liberado
+      com 100% dos itens obrigatórios.
+    </p>
+    <div class="acoes">
+      <a class="botao" href="/documentos">Anexar documentos</a>
+      <form action="/requerimentos/{{ requerimento.id }}/avaliar" method="post">
+        <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+        <button type="submit" class="botao botao--secundario">Reavaliar</button>
+      </form>
+    </div>
+  {% endif %}
+</section>
+
+{% if requerimento.status.value == 'INDEFERIDO' %}
+  <div class="alerta">
+    <strong>Pedido negado.</strong> Peça a decisão por escrito e procure a Defensoria Pública
+    ou o Ministério Público. O prazo de recurso está registrado no pedido.
+  </div>
+{% endif %}
+{% endblock %}

@@ -12,14 +12,14 @@ import re
 import uuid
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.staticfiles import StaticFiles
 
 from app.core.config import APP_NAME, APP_VERSION, Settings, get_settings
 from app.core.crypto import verificar_configuracao_criptografia
 from app.core.templates import APP_DIR
-from app.routers import auth, documentos, familia, health
+from app.routers import auth, documentos, familia, health, requerimentos
 
 logger = logging.getLogger(__name__)
 
@@ -79,10 +79,12 @@ def create_app(config: Settings | None = None) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(familia.router)
     app.include_router(documentos.router)
+    app.include_router(requerimentos.router)
 
     @app.get("/", include_in_schema=False)
-    def raiz() -> JSONResponse:
-        return JSONResponse({"app": APP_NAME, "versao": APP_VERSION, "saude": "/health"})
+    def raiz(request: Request) -> RedirectResponse:
+        destino = "/painel" if request.session.get("uid") else "/entrar"
+        return RedirectResponse(destino, status_code=303)
 
     @app.exception_handler(Exception)
     async def _erro_nao_tratado(request: Request, exc: Exception) -> JSONResponse:

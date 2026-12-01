@@ -56,12 +56,10 @@ def test_health_responde_503_quando_o_banco_falha(client: TestClient) -> None:
 
 
 def test_raiz_responde_sem_template(client: TestClient) -> None:
-    resposta = client.get("/")
+    resposta = client.get("/", follow_redirects=False)
 
-    assert resposta.status_code == 200
-    corpo = resposta.json()
-    assert corpo["app"] == "IncluiTEA-Direitos"
-    assert corpo["saude"] == "/health"
+    assert resposta.status_code == 303
+    assert resposta.headers["location"] == "/entrar"
 
 
 def test_app_tem_titulo_da_aplicacao(client: TestClient) -> None:

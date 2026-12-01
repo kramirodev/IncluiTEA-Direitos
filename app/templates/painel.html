@@ -1,0 +1,68 @@
+{% extends "interno/base.html" %}
+{% block titulo %}Painel — IncluiTEA-Direitos{% endblock %}
+
+{% block conteudo %}
+<p class="olho">Painel do responsável</p>
+<h1>Olá, {{ usuario.email.split('@')[0] }}.</h1>
+<p class="secundario">
+  {{ familia.municipio }}
+  {% if familia.renda_per_capita() %}
+    · renda por pessoa {{ familia.renda_per_capita() | moeda }}
+  {% else %}
+    · complete a renda da família para avaliar o BPC
+  {% endif %}
+</p>
+
+{% if not criancas %}
+  <div class="vazio">
+    <h2>Comece pela criança</h2>
+    <p>Cadastre as iniciais e a data de nascimento. Não pedimos nome completo nem laudo agora.</p>
+    <a class="botao" href="/criancas/nova">Cadastrar criança</a>
+  </div>
+{% else %}
+  {% for crianca in criancas %}
+    <section class="cartao" aria-labelledby="crianca-{{ crianca.id }}">
+      <div class="cartao__topo">
+        <h2 class="cartao__titulo" id="crianca-{{ crianca.id }}">
+          {{ crianca.iniciais }}
+        </h2>
+        <span class="pequeno secundario">
+          Nascimento {{ crianca.data_nascimento | data }}
+        </span>
+      </div>
+      <p class="pequeno secundario">
+        Escolha um direito. O sistema mostra o que falta e monta o checklist.
+      </p>
+
+      <div class="grade grade--2">
+        {% for beneficio in beneficios %}
+          {% set req = matriz.get(crianca.id, {}).get(beneficio.codigo) %}
+          <div class="cartao">
+            <h3 class="cartao__titulo">{{ beneficio.nome }}</h3>
+            <p class="pequeno secundario">{{ beneficio.orgao }}</p>
+            {% if req %}
+              <span class="selo {% if req.status.value == 'CONCLUIDO' %}selo--ok{% elif req.status.value == 'INDEFERIDO' %}selo--erro{% else %}selo--atencao{% endif %}">
+                {{ rotulos.get(req.status.value, req.status.value) }}
+              </span>
+              <p><a class="botao botao--secundario" href="/requerimentos/{{ req.id }}">Continuar</a></p>
+            {% else %}
+              <span class="selo selo--neutro">Não iniciado</span>
+              <form action="/requerimentos" method="post">
+                <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+                <input type="hidden" name="crianca_id" value="{{ crianca.id }}">
+                <input type="hidden" name="beneficio" value="{{ beneficio.codigo }}">
+                <p><button type="submit" class="botao">Começar</button></p>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+{% endif %}
+
+<p class="pequeno secundario">
+  Precisa de outro cadastro? <a href="/familia">Editar família</a> ·
+  <a href="/criancas/nova">Adicionar criança</a>
+</p>
+{% endblock %}
