@@ -7,7 +7,7 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.section import WD_SECTION
-from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -193,26 +193,69 @@ def _rodape(doc: Document) -> None:
     for sec in doc.sections:
         p = sec.footer.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        run = p.add_run()
+        p.paragraph_format.first_line_indent = Cm(0)
+        p.paragraph_format.left_indent = Cm(0)
+        p.paragraph_format.space_after = Pt(0)
         fld = OxmlElement("w:fldSimple")
         fld.set(qn("w:instr"), "PAGE")
-        run._r.addnext(fld)
+        r = OxmlElement("w:r")
+        rpr = OxmlElement("w:rPr")
+        fonte = OxmlElement("w:rFonts")
+        fonte.set(qn("w:ascii"), "Times New Roman")
+        tam = OxmlElement("w:sz")
+        tam.set(qn("w:val"), "20")
+        rpr.append(fonte)
+        rpr.append(tam)
+        r.append(rpr)
+        t = OxmlElement("w:t")
+        t.text = "1"
+        r.append(t)
+        fld.append(r)
+        p._p.append(fld)
+
+
+def _numeracao_abnt(sec) -> None:
+    """ABNT: número no canto superior direito, contado da capa e impresso a partir do texto."""
+    sec.header.is_linked_to_previous = False
+    sec.footer.is_linked_to_previous = False
+    sec.footer.paragraphs[0].text = ""
+    p = sec.header.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    p.paragraph_format.first_line_indent = Cm(0)
+    p.paragraph_format.space_after = Pt(0)
+    fld = OxmlElement("w:fldSimple")
+    fld.set(qn("w:instr"), "PAGE")
+    r = OxmlElement("w:r")
+    t = OxmlElement("w:t")
+    t.text = "1"
+    r.append(t)
+    fld.append(r)
+    p._p.append(fld)
 
 
 def _h(doc, texto, nivel=1, quebra=False):
     if quebra:
         doc.add_page_break()
-    p = doc.add_paragraph()
+    p = doc.add_paragraph(style=f"Heading {min(nivel, 3)}")
     p.paragraph_format.first_line_indent = Cm(0)
     p.paragraph_format.space_before = Pt(18 if nivel == 1 else 12)
     p.paragraph_format.space_after = Pt(8)
     p.paragraph_format.line_spacing = 1.5
-    r = p.add_run(texto.upper() if nivel == 1 else texto)
+    p.paragraph_format.keep_with_next = True
+    r = p.add_run(_limpar(texto.upper() if nivel == 1 else texto))
     r.bold = True
     r.font.name = "Times New Roman"
     r.font.size = Pt(14 if nivel == 1 else 12)
-    r.font.color.rgb = RGBColor(0x1A, 0x1A, 0x1A)
+    r.font.color.rgb = RGBColor(0, 0, 0)
     return p
+
+
+def _limpar(texto: str) -> str:
+    texto = texto.replace("<br>", " ").replace("<br/>", " ").replace("<br />", " ")
+    texto = texto.replace("`", "")
+    texto = re.sub(r"T-\d{3}", "", texto)
+    texto = texto.replace("**", "")
+    return re.sub(r"\s{2,}", " ", texto).strip()
 
 
 def _p(doc, texto, recuo=True, italico=False, centro=False, tamanho=12):
@@ -222,9 +265,14 @@ def _p(doc, texto, recuo=True, italico=False, centro=False, tamanho=12):
     partes = re.split(r"(\*\*[^*]+\*\*)", texto)
     for parte in partes:
         if parte.startswith("**") and parte.endswith("**"):
-            r = p.add_run(parte[2:-2]); r.bold = True
+            conteudo = _limpar(parte[2:-2])
+            r = p.add_run(conteudo)
+            r.bold = True
         else:
-            r = p.add_run(parte)
+            conteudo = _limpar(parte)
+            if not conteudo:
+                continue
+            r = p.add_run(conteudo)
         r.font.name = "Times New Roman"
         r.font.size = Pt(tamanho)
         r.italic = italico
@@ -236,8 +284,9 @@ def _bullet(doc, texto):
     p.paragraph_format.first_line_indent = Cm(0)
     p.paragraph_format.line_spacing = 1.5
     p.paragraph_format.space_after = Pt(2)
-    p.add_run(texto).font.name = "Times New Roman"
-    p.add_run("").font.size = Pt(12)
+    r = p.add_run(_limpar(texto))
+    r.font.name = "Times New Roman"
+    r.font.size = Pt(12)
 
 
 def _tabela(doc, linhas):
@@ -251,11 +300,13 @@ def _tabela(doc, linhas):
         cells = t.add_row().cells
         for j, valor in enumerate(linha[:colunas]):
             cells[j].text = ""
+            cells[j].vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
             p = cells[j].paragraphs[0]
             p.paragraph_format.first_line_indent = Cm(0)
             p.paragraph_format.line_spacing = 1.0
-            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            r = p.add_run(valor)
+            p.paragraph_format.space_after = Pt(0)
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER if i == 0 else WD_ALIGN_PARAGRAPH.LEFT
+            r = p.add_run(_limpar(valor))
             r.font.name = "Times New Roman"
             r.font.size = Pt(9)
             r.bold = i == 0
@@ -263,6 +314,14 @@ def _tabela(doc, linhas):
                 shd = OxmlElement("w:shd")
                 shd.set(qn("w:fill"), "EDEDED")
                 cells[j]._tc.get_or_add_tcPr().append(shd)
+    if t.rows:
+        tr_pr = t.rows[0]._tr.get_or_add_trPr()
+        cabecalho = OxmlElement("w:tblHeader")
+        cabecalho.set(qn("w:val"), "true")
+        tr_pr.append(cabecalho)
+        for row in t.rows:
+            sem_quebra = OxmlElement("w:cantSplit")
+            row._tr.get_or_add_trPr().append(sem_quebra)
     doc.add_paragraph().paragraph_format.space_after = Pt(2)
 
 
@@ -408,8 +467,16 @@ def _md(doc, texto: str, pular_primeiro_h1=True):
     i = 0
     primeiro_h1 = pular_primeiro_h1
     while i < len(linhas):
-        linha = linhas[i].rstrip()
-        if not linha.strip():
+        linha = linhas[i].lstrip("\ufeff").strip()
+        if not linha:
+            i += 1
+            continue
+        if ("**Versão**" in linha and "**Data**" in linha) or (
+            "**Dono**" in linha and "**Status**" in linha
+        ):
+            i += 1
+            continue
+        if linha.startswith("**Arquivos desta entrega**") or linha.startswith("**Escopo**"):
             i += 1
             continue
         if linha.startswith("```") or linha.startswith("~~~"):
@@ -423,15 +490,22 @@ def _md(doc, texto: str, pular_primeiro_h1=True):
             if re.match(r"(graph|flowchart|classDiagram|erDiagram|stateDiagram|sequenceDiagram)", fonte):
                 imagem = _render_mermaid(fonte)
                 if imagem is not None:
-                    p = doc.add_paragraph()
-                    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                    p.paragraph_format.first_line_indent = Cm(0)
-                    p.add_run().add_picture(str(imagem), width=Cm(15.5))
                     legenda = _p(
                         doc, f"Figura {_FIG['n']} — {_FIG['ultimo']}",
                         recuo=False, centro=True, tamanho=10,
                     )
                     legenda.runs[0].bold = True
+                    legenda.paragraph_format.keep_with_next = True
+                    p = doc.add_paragraph()
+                    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    p.paragraph_format.first_line_indent = Cm(0)
+                    p.paragraph_format.space_before = Pt(2)
+                    p.paragraph_format.space_after = Pt(2)
+                    inline = p.add_run().add_picture(str(imagem), width=Cm(15.5))
+                    if inline.height > Cm(18.5):
+                        fator = Cm(18.5) / inline.height
+                        inline.height = int(inline.height * fator)
+                        inline.width = int(inline.width * fator)
                     _p(doc, "Fonte: elaborado pelo autor (2026).", recuo=False, centro=True, tamanho=9)
                     continue
             _p(doc, fonte, recuo=False, tamanho=8)
@@ -452,8 +526,21 @@ def _md(doc, texto: str, pular_primeiro_h1=True):
                 primeiro_h1 = False
                 i += 1
                 continue
-            _FIG["ultimo"] = titulo
-            _h(doc, titulo, nivel=min(max(nivel, 1), 3))
+            limpo = re.sub(r"^\d+(\.\d+)*[\.\s)\-–—]+", "", titulo).strip()
+            if limpo.lower().startswith("como ler"):
+                i += 1
+                while i < len(linhas):
+                    if linhas[i].startswith("#"):
+                        novo = len(linhas[i]) - len(linhas[i].lstrip("#"))
+                        if novo <= nivel:
+                            break
+                    i += 1
+                continue
+            _FIG["ultimo"] = limpo
+            if nivel + 1 <= 3:
+                _h(doc, limpo, nivel=nivel + 1)
+            else:
+                _p(doc, limpo, recuo=False, italico=True)
             i += 1
             continue
         if linha.startswith("- ") or linha.startswith("* "):
@@ -465,7 +552,16 @@ def _md(doc, texto: str, pular_primeiro_h1=True):
             i += 1
             continue
         if linha.startswith(">"):
-            _p(doc, linha.lstrip("> ").strip(), recuo=False, italico=True)
+            p = doc.add_paragraph()
+            p.paragraph_format.left_indent = Cm(4)
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.line_spacing = 1.0
+            p.paragraph_format.space_before = Pt(6)
+            p.paragraph_format.space_after = Pt(6)
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+            r = p.add_run(_limpar(linha.lstrip("> ").strip()))
+            r.font.name = "Times New Roman"
+            r.font.size = Pt(10)
             i += 1
             continue
         if linha.strip() == "---":
@@ -482,33 +578,38 @@ def _arquivo(rel: str) -> str:
     return (DOCS / rel).read_text(encoding="utf-8")
 
 
+def _espaco(doc, n=1, tamanho=6):
+    for _ in range(n):
+        p = doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(0)
+        p.paragraph_format.line_spacing = 1.0
+        p.paragraph_format.first_line_indent = Cm(0)
+        r = p.add_run("")
+        r.font.size = Pt(tamanho)
+
+
 def capa(doc):
-    for _ in range(4):
-        doc.add_paragraph()
+    _espaco(doc, 3)
     _p(doc, "FACULDADE DE EDUCAÇÃO TECNOLÓGICA DO ESTADO DO RIO DE JANEIRO – FAETERJ-RIO", recuo=False, centro=True, tamanho=11)
     _p(doc, "CURSO SUPERIOR DE TECNOLOGIA EM ANÁLISE E DESENVOLVIMENTO DE SISTEMAS", recuo=False, centro=True, tamanho=11)
-    for _ in range(4):
-        doc.add_paragraph()
-    _p(doc, AUTOR, recuo=False, centro=True, tamanho=12)
-    for _ in range(3):
-        doc.add_paragraph()
+    _espaco(doc, 3)
+    _p(doc, AUTOR, recuo=False, centro=True)
+    _espaco(doc, 4)
     _p(doc, TITULO, recuo=False, centro=True, tamanho=14)
-    for _ in range(8):
-        doc.add_paragraph()
+    _espaco(doc, 7)
     _p(doc, "Rio de Janeiro", recuo=False, centro=True)
     _p(doc, "2026", recuo=False, centro=True)
     doc.add_page_break()
+
     _p(doc, AUTOR, recuo=False, centro=True)
-    for _ in range(3):
-        doc.add_paragraph()
+    _espaco(doc, 3)
     _p(doc, TITULO, recuo=False, centro=True, tamanho=13)
-    for _ in range(4):
-        doc.add_paragraph()
+    _espaco(doc, 4)
     _p(doc, "Trabalho apresentado à disciplina IAS-1 como requisito parcial para avaliação do "
             "projeto de software e do artigo científico.", recuo=True)
-    _p(doc, "Orientador: ______________________________", recuo=False)
-    for _ in range(8):
-        doc.add_paragraph()
+    _p(doc, "Orientador: Prof. Dr. Ricardo Marciano dos Santos", recuo=False)
+    _espaco(doc, 6)
     _p(doc, "Rio de Janeiro", recuo=False, centro=True)
     _p(doc, "2026", recuo=False, centro=True)
     doc.add_page_break()
@@ -528,24 +629,32 @@ def resumo(doc):
 def sumario(doc):
     _h(doc, "SUMÁRIO", 1)
     p = doc.add_paragraph()
-    fld = OxmlElement("w:fldSimple")
-    fld.set(qn("w:instr"), r'TOC \o "1-2" \h \z \u')
-    run = OxmlElement("w:r")
-    t = OxmlElement("w:t")
-    t.text = "Atualize o sumário no Word com F9."
-    run.append(t); fld.append(run)
-    p._p.append(fld)
-    doc.add_page_break()
+    p.paragraph_format.first_line_indent = Cm(0)
+    run = p.add_run()
+    begin = OxmlElement("w:fldChar")
+    begin.set(qn("w:fldCharType"), "begin")
+    instr = OxmlElement("w:instrText")
+    instr.set(qn("xml:space"), "preserve")
+    instr.text = ' TOC \\o "1-2" \\h \\z \\u '
+    sep = OxmlElement("w:fldChar")
+    sep.set(qn("w:fldCharType"), "separate")
+    texto = OxmlElement("w:t")
+    texto.text = "O sumário é atualizado pelo Word."
+    fim = OxmlElement("w:fldChar")
+    fim.set(qn("w:fldCharType"), "end")
+    for elemento in (begin, instr, sep, texto, fim):
+        run._r.append(elemento)
 
 
 def main():
     doc = Document()
     _estilo_base(doc)
-    _rodape(doc)
 
     capa(doc)
     resumo(doc)
     sumario(doc)
+    secao_texto = doc.add_section(WD_SECTION.NEW_PAGE)
+    _numeracao_abnt(secao_texto)
 
     _h(doc, "1 INTRODUÇÃO", 1)
     for par in INTRODUCAO:
@@ -566,8 +675,21 @@ def main():
     _p(doc, "O quadro Kanban foi mantido com quatro colunas e revisão semanal. Cada tarefa exigia "
             "critério de aceite verificável e evidência de execução, o que permitiu cortar escopo sem "
             "comprometer a modelagem.")
-    _h(doc, "2.2 Levantamento e fichamento bibliográfico", 2)
-    _md(doc, _arquivo("09-fichamento/01-metodologia-levantamento.md"))
+    _h(doc, "2.2 Levantamento bibliográfico", 2)
+    _p(doc, "O levantamento reuniu seis fontes, escolhidas por aderência ao problema e por "
+            "representarem os dois lados que o trabalho articula: o acesso à saúde e o direito. "
+            "Duas são internacionais e de acesso aberto: o Journal of Medical Internet Research, "
+            "com um inquérito sobre uso e demanda de serviços digitais para TEA, e a PLOS Digital "
+            "Health, com uma revisão sistemática sobre avaliação remota de autismo.")
+    _p(doc, "As fontes nacionais cobrem o território e o Judiciário. Os Cadernos de Saúde Pública "
+            "trazem a avaliação da Rede de Cuidados à Pessoa com Deficiência em oito estados; a "
+            "Revista Direito GV analisa a atuação do Ministério Público paulista na judicialização "
+            "da saúde. Completam o conjunto a recomendação WCAG 2.2, que fundamenta as decisões de "
+            "acessibilidade, e um texto para discussão do Ipea sobre famílias pobres e CadÚnico.")
+    _p(doc, "A seleção priorizou publicação a partir de 2019, revisão por pares — ou norma técnica "
+            "oficial, no caso da WCAG — e acesso ao texto integral. Estudos sem dados primários ou "
+            "sem aderência ao fluxo do requerimento foram descartados. O detalhamento de cada fonte "
+            "está no Apêndice A, e a análise crítica no Capítulo 3.")
     _h(doc, "2.3 Regras de negócio", 2)
     _md(doc, _arquivo("01-requisitos/regras-de-negocio.md"))
     _h(doc, "2.4 Requisitos funcionais", 2)
@@ -618,6 +740,7 @@ def main():
 
     _h(doc, "APÊNDICE A — FICHAS BIBLIOGRÁFICAS", 1, quebra=True)
     for n in range(1, 7):
+        _h(doc, f"Ficha {n:02d}", 2)
         _md(doc, _arquivo(f"09-fichamento/ficha-0{n}.md"))
         if n < 6:
             doc.add_page_break()
