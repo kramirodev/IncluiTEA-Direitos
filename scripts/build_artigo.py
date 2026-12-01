@@ -171,6 +171,46 @@ FUTURO = [
     "Ampliação da acessibilidade para pessoas surdas e com baixa visão, incluindo PDF acessível.",
 ]
 
+DECISOES = [
+    "A aplicação foi dividida em três camadas: as rotas recebem a requisição, os serviços "
+    "concentram a regra de negócio e os modelos cuidam da persistência. Nenhuma decisão sobre "
+    "documento, prazo ou elegibilidade fica na tela.",
+    "A regra de elegibilidade é armazenada como dado. Cada benefício tem uma versão com data de "
+    "início de vigência, um conjunto de critérios e os parâmetros que eles usam. Quando a lei "
+    "muda, cria-se uma versão nova; o pedido antigo continua apontando para a versão com que foi "
+    "avaliado. Isso permite explicar, meses depois, por que uma família foi considerada apta ou "
+    "pendente.",
+    "O acesso é feito por sessão em cookie e senha protegida com Argon2id. Toda leitura de "
+    "família, criança, documento ou pedido verifica se o usuário pertence àquela família. O perfil "
+    "administrativo enxerga o catálogo de benefícios, nunca os dados das famílias.",
+    "O banco é PostgreSQL em produção e SQLite na demonstração, sem alteração de código. A escolha "
+    "permite apresentar o sistema sem depender de servidor, mantendo o caminho de implantação real.",
+]
+
+TELAS = [
+    "A entrada é simples: e-mail, senha e, no cadastro, o consentimento do responsável. O painel "
+    "reúne as crianças da família e os três benefícios, mostrando em que etapa cada pedido está.",
+    "Dentro do pedido, a tela se organiza em três passos: documentos, análise e PDF. Cada documento "
+    "exigido aparece com o órgão de destino e o motivo da pendência. A análise lista critério por "
+    "critério o que foi atendido e o que falta.",
+    "O histórico registra abertura, avaliação, emissão de PDF e mudança de status. A área "
+    "administrativa permite consultar e versionar benefícios e modelos, sem acesso a dados pessoais.",
+    "A linguagem evita sigla sem explicação e frase longa. A paleta tem contraste mínimo de 4,5:1, "
+    "alvos de toque de 44 px e uma única ação principal por tela.",
+]
+
+IMPLANTACAO = [
+    "A implantação prevê três ambientes: local, demonstração e produção. A demonstração usa dados "
+    "fictícios, recriados a cada carga inicial; produção usa PostgreSQL e nunca recebe o seed de "
+    "demonstração.",
+    "A ordem é sempre migrar o banco, subir a aplicação e validar o fluxo crítico. O backup é "
+    "diário, criptografado, e a restauração é testada periodicamente. Se algo falhar, a aplicação "
+    "volta para a versão anterior e, se necessário, o banco é restaurado do backup.",
+    "Em produção, o acesso é por HTTPS, os cookies são seguros, o login tem limite de tentativas e "
+    "os registros não guardam nome, CPF, CID ou conteúdo de laudo. A exclusão de dados a pedido do "
+    "responsável remove registros e arquivos, mantendo apenas o evento de auditoria sem identificação.",
+]
+
 
 def _estilo_base(doc: Document) -> None:
     normal = doc.styles["Normal"]
@@ -262,20 +302,10 @@ def _p(doc, texto, recuo=True, italico=False, centro=False, tamanho=12):
     p = doc.add_paragraph()
     p.paragraph_format.first_line_indent = Cm(1.25) if recuo else Cm(0)
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER if centro else WD_ALIGN_PARAGRAPH.JUSTIFY
-    partes = re.split(r"(\*\*[^*]+\*\*)", texto)
-    for parte in partes:
-        if parte.startswith("**") and parte.endswith("**"):
-            conteudo = _limpar(parte[2:-2])
-            r = p.add_run(conteudo)
-            r.bold = True
-        else:
-            conteudo = _limpar(parte)
-            if not conteudo:
-                continue
-            r = p.add_run(conteudo)
-        r.font.name = "Times New Roman"
-        r.font.size = Pt(tamanho)
-        r.italic = italico
+    r = p.add_run(_limpar(texto))
+    r.font.name = "Times New Roman"
+    r.font.size = Pt(tamanho)
+    r.italic = italico
     return p
 
 
@@ -284,6 +314,7 @@ def _bullet(doc, texto):
     p.paragraph_format.first_line_indent = Cm(0)
     p.paragraph_format.line_spacing = 1.5
     p.paragraph_format.space_after = Pt(2)
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     r = p.add_run(_limpar(texto))
     r.font.name = "Times New Roman"
     r.font.size = Pt(12)
@@ -717,16 +748,15 @@ def main():
     _h(doc, "4 PROTÓTIPO", 1, quebra=True)
     for par in PROTOTIPO:
         _p(doc, par)
-    _h(doc, "4.1 Arquitetura", 2)
-    _md(doc, _arquivo("04-adr/ADR-001-arquitetura.md"))
-    _h(doc, "4.2 Decisões de escopo", 2)
-    _md(doc, _arquivo("04-adr/ADR-002-decisoes-de-escopo.md"))
-    _h(doc, "4.3 Decisões de modelagem", 2)
-    _md(doc, _arquivo("04-adr/ADR-003-decisoes-de-modelagem.md"))
-    _h(doc, "4.4 Design system e telas", 2)
-    _md(doc, _arquivo("03-design/design-system.md"))
-    _h(doc, "4.5 Implantação", 2)
-    _md(doc, _arquivo("06-entrega/DEPLOY.md"))
+    _h(doc, "4.1 Como o sistema funciona", 2)
+    for par in DECISOES:
+        _p(doc, par)
+    _h(doc, "4.2 Telas e experiência", 2)
+    for par in TELAS:
+        _p(doc, par)
+    _h(doc, "4.3 Implantação", 2)
+    for par in IMPLANTACAO:
+        _p(doc, par)
 
     _h(doc, "5 CONSIDERAÇÕES FINAIS", 1, quebra=True)
     for par in CONSIDERACOES:
