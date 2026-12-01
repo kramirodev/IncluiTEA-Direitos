@@ -872,7 +872,9 @@ Avisos de implementação:
 
 ---
 
-## 14. Decisões que precisam de aval
+## 14. Decisões de design (aval registrado na ADR-004)
+
+A ADR-004 aprovou as decisões DSN-01 a DSN-09, DSN-13 e DSN-14, e corrigiu a DSN-12. A tabela fica como registro; não é uma lista de pendências abertas.
 
 | ID | Decisão | Recomendação | Impacto se recusada |
 |---|---|---|---|
@@ -887,7 +889,7 @@ Avisos de implementação:
 | DSN-09 | Nenhum rascunho em `localStorage`; autosave no servidor e aviso de sessão | **Manter** | Dado sensível em celular compartilhado, fora do controle da LGPD |
 | DSN-10 | Limite de upload exibido como 10 MB | **Confirmar** com a configuração do backend | Copy mente se o limite real for outro |
 | DSN-11 | Senha "pelo menos 8 caracteres" no cadastro | **Confirmar** com a política do backend | Instrução e validação divergem |
-| DSN-12 | Cadastro com mensagem específica "e-mail já cadastrado" | **Confirmar** com segurança/privacidade | Genérico evita enumeração, mas trava quem já tem conta |
+| DSN-12 | Cadastro com mensagem genérica (corrigida pela ADR-004) | **Aprovada:** "Não foi possível concluir o cadastro com estes dados. Se você já tem conta, entre." | Mensagem específica permite enumeração de contas |
 | DSN-13 | Gerar CSS do Tailwind no build antes do QA | **Manter** | Play CDN em 3G estoura a meta de p95 |
 | DSN-14 | Rótulos "Negado (indeferido)" e "Aprovado (deferido)" | **Manter** | Termo técnico solto afasta quem não é do jurídico |
 
@@ -901,10 +903,10 @@ Avisos de implementação:
 - [x] Contraste par a par medido para texto normal, texto grande e componentes, nos dois temas.
 - [x] Alvo mínimo AA de 24 px documentado; decisão de 44 px justificada.
 - [x] `tokens.css` com todos os tokens, fallback sRGB, `prefers-color-scheme` e `data-theme`.
-- [x] Seis wireframes em 360 px com estados vazio, carregando e erro.
+- [x] Seis wireframes na 1ª rodada e sete na 2ª (13 no total), em 360 px, com estados vazio, carregando e erro.
 - [x] Microtextos A2, com sigla explicada e sem "clique aqui".
 - [ ] Teste com axe, leitor de tela e aparelho real: fica para T-062 (QA), porque depende do HTML renderizado.
 
 **Como reproduzir o contraste:** use os hex das tabelas 2.2/2.3 em qualquer verificador WCAG. O cálculo foi feito por conversão OKLCH -> OKLab -> sRGB linear, com redução de croma no gamut, e luminância relativa da WCAG 2.x. Os valores de razão foram arredondados para duas casas; a decisão usa o valor não arredondado.
 
-**Limite desta rodada:** o design system cobre o fluxo do responsável. Admin (RF16/RF17), landing page e tela de recuperação de senha não foram desenhados aqui; herdam os tokens quando forem especificados, sem criar componente novo sem aval.
+**Limite desta rodada:** o design system cobre o fluxo do responsável e as telas administrativas (RF16/RF17). A landing page continua fora do escopo; quando existir, herda estes tokens sem criar componente novo sem aval.

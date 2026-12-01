@@ -226,7 +226,7 @@ O erro de credencial **nunca** diz qual campo está errado. O resumo fica no top
 
 | Situação | Texto |
 |---|---|
-| E-mail já cadastrado | Este e-mail já tem uma conta. Entre ou recupere a senha. |
+| Cadastro não concluído | Não foi possível concluir o cadastro com estes dados. Se você já tem conta, entre. (DSN-12 corrigida pela ADR-004; não confirma se o e-mail existe.) |
 | E-mail vazio | Digite seu e-mail. |
 | E-mail sem formato | Confira o e-mail. Ele precisa ter @ e um ponto depois. |
 | Senha curta | Use pelo menos 8 caracteres. |
@@ -748,6 +748,6 @@ Estas frases são **orientativas** e, quando usadas na interface ou no PDF, prec
 
 ## 17. Limite desta entrega
 
-- A copy cobre as 6 telas e os estados transversais. Telas de admin, recuperação de senha, consentimento (RF04), privacidade/exportação/exclusão (RF14/RF15), recurso (RF13) e detalhe do pedido (RF18) não foram escritas aqui.
+- A copy cobre as 6 telas da 1ª rodada e os estados transversais. As telas 7 a 13 (consentimento, recuperação de senha, detalhe, recurso, privacidade, admin de benefícios e admin de modelos) têm microtextos na seção 10 de cada wireframe; a consolidação aqui fica para a v1.1.
 - Nenhuma string desta entrega foi validada com o público-alvo; o teste de compreensão do RNF07 é etapa de QA.
 - O texto do Termo de Uso e da Política de Privacidade é jurídico e não foi redigido nesta tarefa; a interface só referencia os documentos.

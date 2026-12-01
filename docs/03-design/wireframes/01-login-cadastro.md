@@ -111,7 +111,7 @@ Deixar a pessoa entrar ou criar a conta com o mínimo de leitura, sem parecer ca
 | A4 | Erro de campo | Mensagem de 14,4 px abaixo do campo, ícone + texto, `aria-invalid="true"` e `aria-describedby`. |
 | A5 | Erro de rede | Aviso no topo: "Sem conexão com a internet. Confira a rede e tente de novo." O que foi digitado permanece. |
 | A6 | Muitas tentativas | "Muitas tentativas. Espere alguns minutos e tente de novo." Sem revelar limite exato. |
-| A7 | Cadastro com e-mail existente | "Este e-mail já tem uma conta. Entre ou recupere a senha." (decisão DSN-12: específico no cadastro, genérico no login). |
+| A7 | Cadastro não concluído | "Não foi possível concluir o cadastro com estes dados. Se você já tem conta, entre." (DSN-12 corrigida pela ADR-004: a mensagem não confirma se o e-mail existe). |
 | A8 | Sucesso | Redireciona para o painel; foco no `h1` "Meus pedidos"; anúncio implícito pelo foco. |
 | A9 | Voltar do navegador | Não reenvia POST; mostra o formulário limpo ou a sessão existente. |
 | A10 | Sessão já ativa | Se já autenticado, `/entrar` redireciona ao painel; não mostra formulário. |
