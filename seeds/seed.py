@@ -37,8 +37,8 @@ from app.services.auth import VERSAO_TERMO_ATUAL, registrar_consentimento
 
 ADMIN_EMAIL = "admin@incluitea.local"
 DEMO_EMAIL = "demo@incluitea.local"
-ADMIN_SENHA = os.environ.get("SEED_ADMIN_PASSWORD", "Admin#Demo2026")
-DEMO_SENHA = os.environ.get("SEED_DEMO_PASSWORD", "Demo#Demo2026")
+ADMIN_SENHA = os.environ.get("SEED_ADMIN_PASSWORD", "1234")
+DEMO_SENHA = os.environ.get("SEED_DEMO_PASSWORD", "1234")
 
 VIGENCIA_INICIO = date(2026, 1, 1)
 

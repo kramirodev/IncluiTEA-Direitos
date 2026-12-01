@@ -1,72 +1,79 @@
 # IncluiTEA-Direitos
 
-Assistente de rastreio e requerimento de direitos sociais e terapias no SUS para famílias de
-crianças com Transtorno do Espectro Autista (TEA).
+Assistente para famílias de crianças com TEA organizarem documentos e requererem terapias no
+SUS, Passe Livre e BPC. O sistema não diagnostica, não substitui laudo e não garante deferimento.
 
-O projeto parte de um problema concreto: o direito existe no papel, mas o acesso depende de
-saber **quais documentos**, **em qual órgão**, **em qual ordem** e **o que fazer no indeferimento**.
-Laudos se perdem, exigências são cumpridas pela metade e o acesso termina na judicialização.
-
-## Entrega IAS-1
-
-Fichamento bibliográfico, análise crítica e matriz de aderência entre a evidência científica e
-o software proposto.
-
-| Documento | Descrição |
-|---|---|
-| [`IAS1_Fichamento.pdf`](docs/09-fichamento/IAS1_Fichamento.pdf) | versão final para leitura |
-| [`IAS1_Fichamento.docx`](docs/09-fichamento/IAS1_Fichamento.docx) | versão editável |
-| [`docs/09-fichamento/`](docs/09-fichamento/) | fontes em Markdown (fichas, análise, matriz, referências) |
-
-**Conteúdo:** 6 fontes fichadas — 2 internacionais (JMIR; PLOS Digital Health) e 4 nacionais
-(Cadernos de Saúde Pública/Fiocruz; Revista Direito GV; W3C WAI; Ipea) —, análise crítica de
-2 páginas e matriz de aderência com lacunas declaradas por fonte.
-
-## Documentação do projeto
-
-| Pasta | Conteúdo |
-|---|---|
-| [`docs/01-requisitos/`](docs/01-requisitos/) | 19 regras de negócio, 18 requisitos funcionais, 12 não funcionais |
-| [`docs/04-adr/`](docs/04-adr/) | decisões de arquitetura e de escopo |
-| [`docs/06-entrega/DEPLOY.md`](docs/06-entrega/DEPLOY.md) | runbook de implantação: ambientes, migrações, backup, rollback |
-| [`docs/09-fichamento/`](docs/09-fichamento/) | entrega IAS-1 |
-| [`scripts/`](scripts/) | geração do documento a partir das fontes |
-
-## Escopo do produto (v1)
-
-1. Cadastro e login de responsável legal, com consentimento versionado.
-2. Perfil da criança com minimização de dados (iniciais, CID opcional).
-3. Wizard por benefício com progresso salvo: terapias no SUS, Passe Livre e BPC.
-4. Upload e controle de validade de documentos.
-5. Motor de elegibilidade **explicável**, com regras versionadas por vigência.
-6. Checklist personalizado e declaração em PDF, com snapshot da regra aplicada.
-7. Orientação pós-indeferimento: recurso administrativo, Defensoria e Ministério Público.
-8. Exportação e exclusão de dados pelo titular.
-
-O sistema **não** diagnostica TEA, **não** substitui laudo ou perícia e **não** presta
-assessoria jurídica. A informação é orientativa e a concessão depende do órgão competente.
-
-## Stack prevista
-
-Python 3.12+ · FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · Jinja2 · HTMX · Tailwind CSS ·
-Docker Compose.
-
-O ambiente de demonstração roda sem Docker, com SQLite, mantendo a mesma modelagem
-(ver `docs/04-adr/ADR-001-arquitetura.md`).
-
-## Regenerar o documento
+## Como rodar
 
 ```bash
-python -m pip install python-docx
-python scripts/build_docx.py
+python -m pip install -e ".[dev]"
+python -m alembic -c migrations/alembic.ini upgrade head
+python -m seeds.seed
+python -m uvicorn app.main:app --reload
 ```
 
-## Situação
+Abra <http://localhost:8000>.
 
-- Entrega IAS-1: concluída.
-- Protótipo (API, telas, testes): em desenvolvimento, conforme `docs/01-requisitos/`.
+Usuário de demonstração:
 
-## Licença e uso
+- e-mail: `demo@incluitea.local`
+- senha: `Demo#Demo2026`
 
-Projeto acadêmico. Dados de saúde de crianças são tratados como informação sensível
-(Lei nº 13.709/2018, art. 11), com minimização, consentimento e controle de acesso.
+Com Docker:
+
+```bash
+docker compose up --build
+```
+
+Testes:
+
+```bash
+python -m pytest -q
+```
+
+## Arquivos que a disciplina pede
+
+| Item | Caminho |
+|---|---|
+| Regras de negócio (RN01–RN19) | [`docs/01-requisitos/regras-de-negocio.md`](docs/01-requisitos/regras-de-negocio.md) |
+| Requisitos funcionais (RF01–RF18) | [`docs/01-requisitos/requisitos-funcionais.md`](docs/01-requisitos/requisitos-funcionais.md) |
+| Requisitos não funcionais (RNF01–RNF12) | [`docs/01-requisitos/requisitos-nao-funcionais.md`](docs/01-requisitos/requisitos-nao-funcionais.md) |
+| Diagrama de casos de uso + especificações | [`docs/02-modelagem/casos-de-uso.md`](docs/02-modelagem/casos-de-uso.md) |
+| Diagrama de classes | [`docs/02-modelagem/classes.md`](docs/02-modelagem/classes.md) |
+| Diagramas de atividade | [`docs/02-modelagem/atividades.md`](docs/02-modelagem/atividades.md) |
+| BPMN (AS-IS e TO-BE) | [`docs/02-modelagem/bpmn.md`](docs/02-modelagem/bpmn.md) |
+| DER e dicionário de dados | [`docs/02-modelagem/der.md`](docs/02-modelagem/der.md) |
+| Protótipo (código) | [`app/`](app/) |
+| Fichamento, análise crítica e matriz | [`docs/09-fichamento/IAS1_Fichamento.pdf`](docs/09-fichamento/IAS1_Fichamento.pdf) |
+| Decisões de arquitetura e escopo | [`docs/04-adr/`](docs/04-adr/) |
+| Runbook de deploy | [`docs/06-entrega/DEPLOY.md`](docs/06-entrega/DEPLOY.md) |
+| Design system e telas | [`docs/03-design/`](docs/03-design/) |
+
+## O que o protótipo faz
+
+1. Cadastro e login do responsável, com consentimento.
+2. Família e criança (iniciais, nascimento, CID opcional).
+3. Escolha do benefício: terapias no SUS, Passe Livre ou BPC.
+4. Checklist por benefício, com documentos obrigatórios.
+5. Avaliação de elegibilidade explicável, critério por critério.
+6. Geração de PDF com a versão da regra aplicada.
+
+## Estrutura
+
+```
+app/
+  core/        configuração, banco, segurança, criptografia, templates
+  models/      17 tabelas do DER
+  services/    regra de negócio (auth, família, documentos, elegibilidade, PDF)
+  routers/     rotas HTTP
+  templates/   Jinja2
+  static/css/  tokens e componentes
+docs/
+  01-requisitos/  02-modelagem/  03-design/  04-adr/  06-entrega/  09-fichamento/
+migrations/    seeds/    tests/
+```
+
+## Stack
+
+Python 3.12+ · FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · Jinja2 · ReportLab ·
+Docker Compose. A demonstração roda em SQLite sem Docker; a modelagem é a mesma.

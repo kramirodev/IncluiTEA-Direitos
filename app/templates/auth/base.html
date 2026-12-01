@@ -8,26 +8,20 @@
   <link rel="stylesheet" href="/static/css/tokens.css">
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
-<body>
+<body class="auth">
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
   <main id="conteudo" class="auth-shell">
-    <div class="auth-palco">
-      <aside class="auth-hero" aria-hidden="true">
-        <div class="auth-hero__doc"><span></span><span></span><span></span><span></span></div>
-        <div class="auth-hero__texto">
-          <p>O direito existe. O caminho é que precisa ficar claro.</p>
-          <small>Checklist, prazos e documentos em um só lugar.</small>
-        </div>
-      </aside>
+    <header class="auth-topo">
+      <p class="auth-titulo" aria-hidden="true">Inclui<span>TEA</span></p>
+      <p class="auth-sub">Direitos e terapias no SUS</p>
+    </header>
 
-      <div class="cartao auth-cartao">
-        <a class="marca auth-marca" href="/">Inclui<span>TEA</span>-Direitos</a>
-        {% block conteudo %}{% endblock %}
-      </div>
+    <div class="cartao auth-cartao">
+      {% block conteudo %}{% endblock %}
     </div>
 
-    <p class="auth-rodape pequeno secundario">
+    <p class="auth-rodape pequeno">
       Conteúdo orientativo. O sistema não diagnostica TEA, não substitui laudo médico
       e não garante deferimento de benefício.
       <a href="/termo">Termo de consentimento</a>.

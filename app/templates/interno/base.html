@@ -19,6 +19,7 @@
         <a href="/documentos">Documentos</a>
         <a href="/historico">Histórico</a>
         <a href="/familia">Minha família</a>
+        {% if usuario.papel.value == 'ADMIN' %}<a href="/admin">Admin</a>{% endif %}
         <form action="/sair" method="post">
           <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
           <button type="submit" class="botao botao--secundario">Sair</button>

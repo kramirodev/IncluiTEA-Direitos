@@ -312,3 +312,66 @@ legend {
 }
 .check span { font-weight: var(--weight-regular); }
 
+
+/* ---------- login: hero escuro (v2) ---------- */
+body.auth {
+  min-height: 100dvh;
+  background-color: #0b2524;
+  background-image:
+    linear-gradient(180deg, rgb(8 24 23 / 0.58) 0%, rgb(8 24 23 / 0.84) 62%, rgb(8 24 23 / 0.96) 100%),
+    radial-gradient(70% 55% at 12% 8%, rgb(3 83 80 / 0.70), transparent 70%),
+    radial-gradient(60% 45% at 88% 18%, rgb(176 83 35 / 0.45), transparent 72%),
+    url("/static/img/hero.jpg");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+  color: #fff;
+}
+.auth-shell {
+  min-height: 100dvh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  padding: clamp(1.5rem, 5vw, 4rem) var(--gutter);
+}
+.auth-topo { text-align: center; }
+.auth-titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 9vw, 6.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-shadow: 0 2px 28px rgb(0 0 0 / 0.35);
+}
+.auth-titulo span { color: #f2a46b; }
+.auth-sub {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-small);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.78);
+}
+.auth-cartao {
+  width: 100%; max-width: 28rem;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-3);
+}
+.auth-marca { display: none; }
+.auth-rodape { max-width: 34rem; text-align: center; margin: 0; color: rgb(255 255 255 / 0.72); }
+.auth-rodape a { color: #fff; }
+@media (max-width: 30rem) {
+  .auth-cartao { padding: var(--space-5); }
+  .auth-rodape { font-size: 0.8rem; }
+}
+
+/* ---------- ritmo e margens ---------- */
+.secao + .secao { margin-top: var(--space-10); }
+.secao > .cartao__topo { margin-bottom: var(--space-4); }
+.secao .cartao { height: 100%; }
+.conteudo > section + section,
+.conteudo > .cartao + .cartao { margin-top: var(--space-5); }
+@media (min-width: 56rem) {
+  .conteudo { padding-top: var(--space-12); padding-bottom: var(--space-20); }
+}

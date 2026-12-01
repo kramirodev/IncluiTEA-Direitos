@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.security import CSRF_FORM_FIELD, exigir_csrf, obter_token_csrf
 from app.core.templates import templates
-from app.models import Beneficio, EventoRequerimento, Usuario
+from app.models import Beneficio, EventoRequerimento, Papel, Usuario
 from app.routers.auth import UsuarioLogado
 from app.services import elegibilidade as elegibilidade_service
 from app.services import familia as familia_service
@@ -68,6 +68,8 @@ def painel(
     db: Annotated[Session, Depends(get_db)],
     usuario: UsuarioLogado,
 ) -> HTMLResponse:
+    if usuario.papel is Papel.ADMIN:
+        return RedirectResponse("/admin", status_code=status.HTTP_303_SEE_OTHER)
     familia = _familia(db, usuario)
     criancas = familia_service.listar_criancas(db, usuario=usuario, familia_id=familia.id)
     requerimentos = elegibilidade_service.listar_requerimentos(

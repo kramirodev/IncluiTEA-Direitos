@@ -1,0 +1,1 @@
+Coloque aqui a imagem do login com o nome hero.jpg (paisagem, 1600px ou mais). O CSS usa /static/img/hero.jpg como fundo; sem o arquivo, aparece o gradiente.

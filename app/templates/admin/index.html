@@ -1,0 +1,51 @@
+{% extends "interno/base.html" %}
+{% block titulo %}Administração — IncluiTEA-Direitos{% endblock %}
+
+{% block conteudo %}
+<p class="olho">Administração</p>
+<h1>Benefícios e regras</h1>
+<p class="secundario">
+  Esta área mostra o catálogo de benefícios e a versão vigente de cada regra.
+  Ela não exibe dados de famílias, crianças ou documentos.
+</p>
+
+{% for beneficio in beneficios %}
+  <section class="cartao">
+    <div class="cartao__topo">
+      <h2 class="cartao__titulo">{{ beneficio.nome }}</h2>
+      {% if beneficio.ativo %}
+        <span class="selo selo--ok">Ativo</span>
+      {% else %}
+        <span class="selo selo--neutro">Inativo</span>
+      {% endif %}
+    </div>
+    <p class="pequeno secundario">{{ beneficio.orgao }} · código {{ beneficio.codigo }}</p>
+
+    {% set versao = beneficio.versoes | selectattr('status.value', 'equalto', 'VIGENTE') | list | first %}
+    {% if versao %}
+      <p class="pequeno">
+        Versão vigente <strong>v{{ versao.numero }}</strong> ·
+        {{ versao.criterios | length }} critérios
+      </p>
+      <ul class="lista">
+        {% for criterio in versao.criterios | sort(attribute='ordem') %}
+          <li>
+            <span class="marca-check {% if criterio.obrigatorio %}marca-check--pendente{% else %}marca-check--ok{% endif %}" aria-hidden="true">
+              {% if criterio.obrigatorio %}•{% else %}○{% endif %}
+            </span>
+            <span class="lista__texto">
+              <strong>{{ criterio.campo }}</strong>
+              <span class="pequeno secundario">
+                {{ criterio.operador }}{% if criterio.valor %} {{ criterio.valor }}{% endif %}
+                {% if criterio.obrigatorio %} · obrigatório{% else %} · opcional{% endif %}
+              </span>
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="secundario">Sem versão vigente.</p>
+    {% endif %}
+  </section>
+{% endfor %}
+{% endblock %}
