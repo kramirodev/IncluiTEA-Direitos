@@ -20,7 +20,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+import app.models  # noqa: E402,F401  (registra as 17 tabelas em Base.metadata)
 from app.core.config import get_settings  # noqa: E402
+from app.core.crypto import TextoCriptografado  # noqa: E402
 from app.core.db import Base  # noqa: E402
 
 config = context.config
@@ -29,6 +31,19 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
+
+
+def render_item(type_, obj, autogen_context):
+    """Renderiza o tipo cifrado como ``sa.Text()`` — o banco vê texto, não o TypeDecorator.
+
+    Sem isto o autogenerate emite ``app.core.crypto.TextoCriptografado()`` e a
+    migration não importa o símbolo. A criptografia é responsabilidade da
+    aplicação; a coluna física é ``TEXT``.
+    """
+    del autogen_context
+    if type_ == "type" and isinstance(obj, TextoCriptografado):
+        return "sa.Text()"
+    return False
 
 
 def get_url() -> str:
@@ -43,6 +58,7 @@ def _configurar_contexto(**kwargs) -> None:
         compare_type=True,
         compare_server_default=True,
         include_schemas=False,
+        render_item=render_item,
         **kwargs,
     )
 

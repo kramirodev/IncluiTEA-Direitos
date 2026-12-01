@@ -1,0 +1,83 @@
+{% extends "auth/base.html" %}
+{% block titulo %}Criar conta — IncluiTEA-Direitos{% endblock %}
+
+{% block conteudo %}
+<h1>Criar conta do responsável</h1>
+<p>
+  Uma conta por família. A criança não tem login próprio: o acesso passa sempre
+  pelo responsável legal.
+</p>
+
+{% if erro %}
+  <div role="alert" aria-live="assertive">
+    <p><strong>Não foi possível continuar.</strong> {{ erro }}</p>
+  </div>
+{% endif %}
+
+<form action="/cadastro" method="post" novalidate>
+  <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
+
+  <p>
+    <label for="email">E-mail</label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      inputmode="email"
+      maxlength="255"
+      required
+      value="{{ email }}"
+      {% if erro %}aria-invalid="true" aria-describedby="erro-cadastro"{% endif %}
+    >
+  </p>
+
+  <p>
+    <label for="senha">Senha</label>
+    <input
+      id="senha"
+      name="senha"
+      type="password"
+      autocomplete="new-password"
+      minlength="12"
+      maxlength="128"
+      required
+      aria-describedby="dica-senha"
+    >
+    <small id="dica-senha">
+      Use pelo menos 12 caracteres. Uma frase longa é mais fácil de lembrar.
+    </small>
+  </p>
+
+  <p>
+    <label for="municipio">Município</label>
+    <input
+      id="municipio"
+      name="municipio"
+      type="text"
+      autocomplete="address-level2"
+      maxlength="120"
+      required
+      value="{{ municipio }}"
+    >
+    <small>O município orienta o encaminhamento local (UBS e CRAS).</small>
+  </p>
+
+  <fieldset>
+    <legend>Consentimento</legend>
+    <p>
+      <input id="aceite" name="aceite" type="checkbox" value="1" required>
+      <label for="aceite">
+        Li e aceito o <a href="/termo">termo de consentimento</a> (versão {{ versao_termo }}).
+        Sem este aceite, os dados da criança e da família não são armazenados.
+      </label>
+    </p>
+  </fieldset>
+
+  {% if erro %}<p id="erro-cadastro">{{ erro }}</p>{% endif %}
+
+  <p><button type="submit">Criar conta</button></p>
+</form>
+
+<p>Já tem conta? <a href="/entrar">Entrar</a>.</p>
+{% endblock %}

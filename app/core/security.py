@@ -7,6 +7,7 @@ logout global por versão de sessão). Regra de negócio não mora neste módulo
 from __future__ import annotations
 
 import secrets
+import uuid
 from dataclasses import dataclass
 from typing import Annotated, Literal, cast
 
@@ -147,20 +148,28 @@ PAPEIS: frozenset[str] = frozenset({"CUIDADOR", "ADMIN"})
 class UsuarioAtual:
     """Identidade mínima da requisição, derivada do cookie assinado.
 
-    A lista de classes (docs/02-modelagem) ainda não foi publicada; por isso a
-    Fase 0 não cria modelo ``Usuario``. Quando o modelo existir, a validação da
-    ``session_version`` contra o banco (logout global do RNF02) entra aqui.
+    O identificador é UUID nos modelos de domínio; ``int`` continua aceito para
+    compatibilidade com as rotas de teste da Fase 0. A validação da
+    ``session_version`` contra o banco (logout global do RNF02) é feita pelo
+    serviço de autenticação, que é o dono da regra.
     """
 
-    id: int
+    id: int | uuid.UUID
     papel: Papel
     session_version: int = 0
+
+
+def _serializar_usuario_id(usuario_id: int | uuid.UUID) -> int | str:
+    """UUID vira string no cookie JSON; inteiro permanece inteiro (compatibilidade)."""
+    if isinstance(usuario_id, uuid.UUID):
+        return str(usuario_id)
+    return int(usuario_id)
 
 
 def iniciar_sessao(
     request: Request,
     *,
-    usuario_id: int,
+    usuario_id: int | uuid.UUID,
     papel: str,
     session_version: int = 0,
 ) -> None:
@@ -168,7 +177,7 @@ def iniciar_sessao(
     if papel not in PAPEIS:
         raise ValueError(f"Papel inválido: {papel!r}. Esperado um de {sorted(PAPEIS)}.")
     request.session.clear()
-    request.session[SESSION_USER_ID] = int(usuario_id)
+    request.session[SESSION_USER_ID] = _serializar_usuario_id(usuario_id)
     request.session[SESSION_PAPEL] = papel
     request.session[SESSION_VERSION] = int(session_version)
     obter_token_csrf(request)
@@ -178,13 +187,24 @@ def encerrar_sessao(request: Request) -> None:
     request.session.clear()
 
 
+def _desserializar_usuario_id(valor: object) -> int | uuid.UUID | None:
+    if isinstance(valor, int) and not isinstance(valor, bool):
+        return valor
+    if isinstance(valor, str):
+        try:
+            return uuid.UUID(valor)
+        except ValueError:
+            return None
+    return None
+
+
 def obter_usuario_atual(request: Request) -> UsuarioAtual | None:
     """Usuário da sessão, ou ``None`` quando não há login válido."""
     dados = request.session
-    usuario_id = dados.get(SESSION_USER_ID)
+    usuario_id = _desserializar_usuario_id(dados.get(SESSION_USER_ID))
     papel = dados.get(SESSION_PAPEL)
     versao = dados.get(SESSION_VERSION, 0)
-    if not isinstance(usuario_id, int) or papel not in PAPEIS:
+    if usuario_id is None or papel not in PAPEIS:
         return None
     if not isinstance(versao, int):
         return None

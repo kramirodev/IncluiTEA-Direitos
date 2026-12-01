@@ -38,6 +38,9 @@ class Settings(BaseSettings):
 
     app_env: Ambiente = "development"
     secret_key: str = DEV_SECRET_KEY
+    #: Chave Fernet (base64, 32 bytes) para criptografia de campo (RNF04).
+    #: Em produção é obrigatória; em desenvolvimento/teste é derivada de ``secret_key``.
+    field_encryption_key: str | None = None
     #: SQLite por padrão (RNF10: funciona sem Docker); PostgreSQL 16 via ``DATABASE_URL``.
     database_url: str = f"sqlite:///{(BASE_DIR / 'instance' / 'app.db').as_posix()}"
     #: Diretório privado de uploads — fora de ``app/static``, portanto não é servido.

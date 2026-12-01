@@ -1,0 +1,52 @@
+{% extends "auth/base.html" %}
+{% block titulo %}Termo de consentimento — IncluiTEA-Direitos{% endblock %}
+
+{% block conteudo %}
+<h1>Termo de consentimento</h1>
+<p>Versão {{ versao_termo }}. Leia antes de criar a conta.</p>
+
+<section aria-labelledby="finalidade">
+  <h2 id="finalidade">Para que usamos os dados</h2>
+  <p>
+    Organizamos informações da família, da criança, dos documentos e dos
+    requerimentos para orientar o acesso a direitos sociais e terapias no SUS.
+    O sistema não faz diagnóstico, não substitui laudo médico e não garante
+    deferimento de benefício.
+  </p>
+</section>
+
+<section aria-labelledby="dados">
+  <h2 id="dados">Quais dados são tratados</h2>
+  <ul>
+    <li>E-mail e senha do responsável legal (a senha é guardada como hash Argon2id).</li>
+    <li>Município e, quando o benefício exigir, renda mensal e número de membros.</li>
+    <li>Iniciais e data de nascimento da criança; CID e laudo são opcionais.</li>
+    <li>Documentos enviados e o histórico de avaliações do requerimento.</li>
+  </ul>
+  <p>
+    Dados de saúde são dado pessoal sensível. O CID, o identificador de cartão
+    e as observações clínicas são cifrados no armazenamento.
+  </p>
+</section>
+
+<section aria-labelledby="direitos">
+  <h2 id="direitos">Seus direitos</h2>
+  <p>
+    Você pode revogar este consentimento a qualquer momento. A revogação impede
+    novos tratamentos e mantém o registro histórico do aceite e da revogação.
+    Você também pode pedir a exclusão dos dados da família.
+  </p>
+</section>
+
+<section aria-labelledby="retencao">
+  <h2 id="retencao">Por quanto tempo guardamos</h2>
+  <ul>
+    <li>Dados da família: enquanto a conta existir, com exclusão a pedido do titular.</li>
+    <li>PDFs gerados: enquanto o requerimento existir.</li>
+    <li>Eventos de auditoria: 5 anos, sem PII, para preservar a prova da operação.</li>
+    <li>Logs técnicos: 90 dias.</li>
+  </ul>
+</section>
+
+<p><a href="/cadastro">Voltar ao cadastro</a></p>
+{% endblock %}

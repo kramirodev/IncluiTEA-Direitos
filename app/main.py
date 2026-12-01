@@ -17,8 +17,9 @@ from starlette.middleware.sessions import SessionMiddleware
 from starlette.staticfiles import StaticFiles
 
 from app.core.config import APP_NAME, APP_VERSION, Settings, get_settings
+from app.core.crypto import verificar_configuracao_criptografia
 from app.core.templates import APP_DIR
-from app.routers import health
+from app.routers import auth, health
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +40,8 @@ def create_app(config: Settings | None = None) -> FastAPI:
     """Fábrica da aplicação (facilita testes e múltiplos ambientes)."""
     settings = config or get_settings()
     settings.preparar_diretorios()
+    # RNF04: em produção, subir sem FIELD_ENCRYPTION_KEY é falha de configuração.
+    verificar_configuracao_criptografia(settings)
 
     app = FastAPI(
         title=APP_NAME,
@@ -73,6 +76,7 @@ def create_app(config: Settings | None = None) -> FastAPI:
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
     app.include_router(health.router)
+    app.include_router(auth.router)
 
     @app.get("/", include_in_schema=False)
     def raiz() -> JSONResponse:

@@ -24,7 +24,26 @@ os.environ["SESSION_MAX_AGE"] = "3600"
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+import app.models  # noqa: E402,F401  (registra as tabelas no metadata)
+from app.core.db import Base, engine  # noqa: E402
 from app.main import create_app  # noqa: E402
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _esquema_de_teste() -> Iterator[None]:
+    """Cria o schema no SQLite temporário uma vez por sessão de testes."""
+    Base.metadata.create_all(engine)
+    yield
+    Base.metadata.drop_all(engine)
+
+
+@pytest.fixture(autouse=True)
+def _banco_limpo(_esquema_de_teste: None) -> Iterator[None]:
+    """Isola cada teste: após executar, apaga as linhas na ordem inversa das FKs."""
+    yield
+    with engine.begin() as conexao:
+        for tabela in reversed(Base.metadata.sorted_tables):
+            conexao.execute(tabela.delete())
 
 
 @pytest.fixture()
