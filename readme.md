@@ -1,51 +1,72 @@
-# IncluiTEA-Direitos — Assistente de Rastreio e Requerimento de Direitos Sociais e Terapias no SUS
+# IncluiTEA-Direitos
 
-## 1. Identificação
+Assistente de rastreio e requerimento de direitos sociais e terapias no SUS para famílias de
+crianças com Transtorno do Espectro Autista (TEA).
 
-**Título do MVP:** IncluiTEA-Direitos — Assistente de Rastreio e Requerimento de Direitos Sociais e Terapias no SUS
+O projeto parte de um problema concreto: o direito existe no papel, mas o acesso depende de
+saber **quais documentos**, **em qual órgão**, **em qual ordem** e **o que fazer no indeferimento**.
+Laudos se perdem, exigências são cumpridas pela metade e o acesso termina na judicialização.
 
-**Título do artigo científico:** Acesso a Terapias e Judicialização da Saúde: um instrumento digital de apoio a mães e cuidadores de crianças autistas em áreas periféricas
+## Entrega IAS-1
 
-**Revista indicada:** Pensar Acadêmico (UNIFACIG) ou Revista Eletrônica Direito e Sociedade (REDIN/FACCAT), por trabalharem com direitos humanos, inclusão social e judicialização do acesso à saúde.
+Fichamento bibliográfico, análise crítica e matriz de aderência entre a evidência científica e
+o software proposto.
 
-## 2. Problema e justificativa
-
-Famílias de baixa renda, especialmente em áreas periféricas, enfrentam dificuldades para acessar terapias e benefícios garantidos por lei. O obstáculo raramente é apenas a ausência do direito: está na falta de informação sobre quais documentos são exigidos, em qual órgão protocolar, quais prazos acompanhar e o que fazer diante de um indeferimento. Como consequência, laudos se perdem, exigências são cumpridas de forma incompleta e o acesso acaba dependendo da judicialização.
-
-## 3. Solução proposta
-
-O IncluiTEA-Direitos é um assistente passo a passo que orienta mães e cuidadores na organização dos documentos necessários para requerer:
-
-- terapias no SUS (ABA, fonoaudiologia, terapia ocupacional);
-- transporte gratuito (Passe Livre);
-- Benefício de Prestação Continuada (BPC).
-
-Ao final do preenchimento, o sistema gera um checklist personalizado por benefício e declarações em PDF, informando o que já está pronto, o que falta e a quais órgãos os documentos se destinam.
-
-## 4. Simplicidade e arquitetura
-
-A solução adota um frontend estático, organizado como wizard (formulário guiado por etapas). Não há servidor nem banco de dados: o progresso é salvo no próprio dispositivo, por meio do armazenamento local do navegador, e os PDFs são gerados no cliente. Essa escolha reduz custo de implantação, dispensa autenticação e mantém os dados sensíveis das famílias sob sua própria guarda — aspecto relevante quando se trata de informações de saúde de crianças.
-
-## 5. Modelo de classes
-
-O diagrama de classes do MVP possui 20 classes, distribuídas em cinco grupos:
-
-| Grupo | Classes |
+| Documento | Descrição |
 |---|---|
-| Apresentação (wizard) | SessaoWizard, EtapaWizard, Pergunta, RespostaFormulario |
-| Serviços | RepositorioLocal, GeradorPDF, ServicoElegibilidade |
-| Domínio familiar | Responsavel, Familia, Crianca |
-| Documentação | Documento («abstract»), LaudoMedico, ComprovanteResidencia, ComprovanteCadUnico |
-| Direitos | Beneficio, CriterioElegibilidade, Requerimento, Checklist, ItemChecklist, Declaracao |
+| [`IAS1_Fichamento.pdf`](docs/09-fichamento/IAS1_Fichamento.pdf) | versão final para leitura |
+| [`IAS1_Fichamento.docx`](docs/09-fichamento/IAS1_Fichamento.docx) | versão editável |
+| [`docs/09-fichamento/`](docs/09-fichamento/) | fontes em Markdown (fichas, análise, matriz, referências) |
 
-A classe **SessaoWizard** representa a jornada de preenchimento: registra o identificador da sessão, a data de início, a etapa atual e se o preenchimento foi concluído, além de permitir avançar, voltar e gerar o checklist. Ela existe separadamente porque, sem login, é o que permite salvar e retomar o atendimento, e porque as respostas do formulário precisam estar vinculadas a um mesmo preenchimento.
+**Conteúdo:** 6 fontes fichadas — 2 internacionais (JMIR; PLOS Digital Health) e 4 nacionais
+(Cadernos de Saúde Pública/Fiocruz; Revista Direito GV; W3C WAI; Ipea) —, análise crítica de
+2 páginas e matriz de aderência com lacunas declaradas por fonte.
 
-As relações centrais do modelo são: uma **Familia** agrega responsáveis e crianças; a **Crianca** anexa **Documentos** e abre **Requerimentos**; cada **Requerimento** está vinculado a um **Beneficio**, que é composto por critérios de elegibilidade; o requerimento gera um **Checklist** formado por itens, e cada item pode apontar para o documento que serve de evidência. A classe **Documento** é abstrata e se especializa em laudo médico, comprovante de residência e comprovante do CadÚnico — os três tipos exigidos com maior frequência pelos órgãos. O **GeradorPDF** produz a declaração e o checklist, e o **ServicoElegibilidade** verifica, a partir dos dados da família, se os critérios de cada benefício estão atendidos.
+## Documentação do projeto
 
-## 6. Fluxo de uso representado no diagrama
+| Pasta | Conteúdo |
+|---|---|
+| [`docs/01-requisitos/`](docs/01-requisitos/) | 19 regras de negócio, 18 requisitos funcionais, 12 não funcionais |
+| [`docs/04-adr/`](docs/04-adr/) | decisões de arquitetura e de escopo |
+| [`docs/06-entrega/DEPLOY.md`](docs/06-entrega/DEPLOY.md) | runbook de implantação: ambientes, migrações, backup, rollback |
+| [`docs/09-fichamento/`](docs/09-fichamento/) | entrega IAS-1 |
+| [`scripts/`](scripts/) | geração do documento a partir das fontes |
 
-O usuário inicia uma **SessaoWizard**, percorre as etapas, responde às perguntas e anexa os documentos. As respostas originam um **Requerimento**, ligado a uma criança e a um benefício. O sistema avalia a elegibilidade, monta o **Checklist** com os documentos pendentes e gera as declarações em PDF. Se o requerimento for indeferido, o próprio assistente orienta sobre o recurso administrativo e o encaminhamento à Defensoria Pública ou ao Ministério Público — o percurso da judicialização.
+## Escopo do produto (v1)
 
-## 7. Resultados esperados
+1. Cadastro e login de responsável legal, com consentimento versionado.
+2. Perfil da criança com minimização de dados (iniciais, CID opcional).
+3. Wizard por benefício com progresso salvo: terapias no SUS, Passe Livre e BPC.
+4. Upload e controle de validade de documentos.
+5. Motor de elegibilidade **explicável**, com regras versionadas por vigência.
+6. Checklist personalizado e declaração em PDF, com snapshot da regra aplicada.
+7. Orientação pós-indeferimento: recurso administrativo, Defensoria e Ministério Público.
+8. Exportação e exclusão de dados pelo titular.
 
-Espera-se reduzir idas improdutivas a órgãos públicos, diminuir a perda de prazos e tornar compreensível o caminho entre o laudo e a terapia. O instrumento não substitui o atendimento jurídico nem o serviço social, mas organiza a informação e a documentação que sustentam esse atendimento, contribuindo para que o acesso a direitos deixe de depender exclusivamente do conhecimento prévio de cada família.
+O sistema **não** diagnostica TEA, **não** substitui laudo ou perícia e **não** presta
+assessoria jurídica. A informação é orientativa e a concessão depende do órgão competente.
+
+## Stack prevista
+
+Python 3.12+ · FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · Jinja2 · HTMX · Tailwind CSS ·
+Docker Compose.
+
+O ambiente de demonstração roda sem Docker, com SQLite, mantendo a mesma modelagem
+(ver `docs/04-adr/ADR-001-arquitetura.md`).
+
+## Regenerar o documento
+
+```bash
+python -m pip install python-docx
+python scripts/build_docx.py
+```
+
+## Situação
+
+- Entrega IAS-1: concluída.
+- Protótipo (API, telas, testes): em desenvolvimento, conforme `docs/01-requisitos/`.
+
+## Licença e uso
+
+Projeto acadêmico. Dados de saúde de crianças são tratados como informação sensível
+(Lei nº 13.709/2018, art. 11), com minimização, consentimento e controle de acesso.

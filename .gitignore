@@ -1,0 +1,31 @@
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Dados locais e uploads
+*.db
+*.sqlite3
+instance/
+
+# Ferramentas de desenvolvimento (não fazem parte da entrega)
+.opencode/
+docs/PROMPT_MESTRE.md
+docs/AGENTES.md
+docs/07-BACKLOG.md
+docs/08-ARTIGO-BLUEPRINT.md
+docs/09-FICHAMENTO-BLUEPRINT.md
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Configuracao de ferramenta (nao faz parte da entrega)
+opencode.jsonc
+docs/PLANO_DE_EXECUCAO.md
