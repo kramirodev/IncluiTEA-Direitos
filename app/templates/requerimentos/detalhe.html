@@ -15,6 +15,12 @@
   </span>
 </div>
 
+{% if erro == 'pdf' %}
+  <div class="alerta alerta--erro" role="alert" aria-live="assertive">
+    <strong>Faltam documentos.</strong> Anexe os obrigatórios antes de gerar o PDF.
+  </div>
+{% endif %}
+
 <ol class="passos" aria-label="Etapas do pedido">
   <li class="passo {% if pode_pdf %}passo--feito{% else %}passo--atual{% endif %}">
     <strong>1. Documentos</strong>

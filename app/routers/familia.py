@@ -190,7 +190,7 @@ def atualizar_familia(
             status_code=status.HTTP_400_BAD_REQUEST,
         )
     return RedirectResponse(
-        f"{_DESTINO_FAMILIA}/{familia.id}",
+        _DESTINO_FAMILIA,
         status_code=status.HTTP_303_SEE_OTHER,
     )
 

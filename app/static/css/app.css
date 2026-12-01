@@ -375,3 +375,29 @@ body.auth {
 @media (min-width: 56rem) {
   .conteudo { padding-top: var(--space-12); padding-bottom: var(--space-20); }
 }
+
+/* ---------- compacto e direto ---------- */
+h1 { font-size: clamp(1.55rem, 3.2vw, 2rem); margin-bottom: var(--space-2); }
+h2 { font-size: clamp(1.15rem, 2.2vw, 1.35rem); margin-bottom: var(--space-2); }
+h3 { font-size: 1.02rem; }
+p { margin-bottom: var(--space-3); }
+.olho { font-size: 0.72rem; margin-bottom: var(--space-1); }
+.conteudo { padding-top: var(--space-6); padding-bottom: var(--space-12); }
+.cartao { padding: var(--space-4); border-radius: var(--radius-lg); }
+.cartao + .cartao { margin-top: var(--space-3); }
+.cartao__titulo { font-size: 1.05rem; }
+.topo__interno { padding: var(--space-3) var(--gutter); gap: var(--space-3); }
+.marca { font-size: 1.05rem; }
+.nav { gap: var(--space-3); }
+.nav a { font-size: 0.82rem; }
+.botao { min-height: 2.75rem; padding: 0 var(--space-4); font-size: 0.92rem; }
+.campo { margin-bottom: var(--space-3); }
+.campo input, .campo select { min-height: 2.75rem; }
+.campo > span { font-size: 0.88rem; }
+.passos { gap: var(--space-2); margin-bottom: var(--space-4); }
+.passo { padding: var(--space-2) var(--space-3); }
+.lista > li { padding: var(--space-2) 0; }
+.auth-titulo { font-size: clamp(2.4rem, 7vw, 4.6rem); }
+.auth-cartao { max-width: 26rem; }
+.auth-shell { gap: var(--space-5); }
+.selo { font-size: 0.72rem; padding: 0.1rem var(--space-2); }

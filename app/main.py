@@ -18,7 +18,7 @@ from starlette.staticfiles import StaticFiles
 
 from app.core.config import APP_NAME, APP_VERSION, Settings, get_settings
 from app.core.crypto import verificar_configuracao_criptografia
-from app.core.security import SESSION_USER_ID
+from app.core.security import SESSION_PAPEL, SESSION_USER_ID
 from app.core.templates import APP_DIR
 from app.routers import admin, auth, documentos, familia, health, requerimentos
 
@@ -53,6 +53,27 @@ def create_app(config: Settings | None = None) -> FastAPI:
     )
 
     # Sessão assinada por itsdangerous: HttpOnly sempre; Secure em produção.
+    # (adicionada depois do middleware de requisição para rodar por fora dele)
+
+    @app.middleware("http")
+    async def _middleware_requisicao(request: Request, call_next):
+        request_id = _identificador_de_requisicao(request)
+        request.state.request_id = request_id
+
+        # ADMIN não acessa área de família (RN17): redireciona para /admin.
+        if request.session.get(SESSION_PAPEL) == "ADMIN":
+            caminho = request.url.path
+            if caminho == "/painel" or caminho.startswith(
+                ("/familia", "/documentos", "/historico", "/criancas", "/requerimentos")
+            ):
+                return RedirectResponse("/admin", status_code=303)
+
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        return response
+
     app.add_middleware(
         SessionMiddleware,
         secret_key=settings.secret_key,
@@ -62,16 +83,6 @@ def create_app(config: Settings | None = None) -> FastAPI:
         https_only=settings.cookie_secure,
         path="/",
     )
-
-    @app.middleware("http")
-    async def _middleware_requisicao(request: Request, call_next):
-        request_id = _identificador_de_requisicao(request)
-        request.state.request_id = request_id
-        response = await call_next(request)
-        response.headers["X-Request-ID"] = request_id
-        response.headers.setdefault("X-Content-Type-Options", "nosniff")
-        response.headers.setdefault("Referrer-Policy", "same-origin")
-        return response
 
     STATIC_DIR.mkdir(parents=True, exist_ok=True)
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

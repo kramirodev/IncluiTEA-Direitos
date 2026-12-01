@@ -150,6 +150,7 @@ def detalhe(
             avaliacao=ultima,
             pode_pdf=elegibilidade_service.checklist_completo(requerimento),
             rotulo_status=_ROTULOS.get(str(requerimento.status), requerimento.status),
+            erro=request.query_params.get("erro"),
         ),
     )
 
@@ -197,9 +198,11 @@ def baixar_pdf(
         declaracao = pdf_service.gerar_declaracao(db, usuario=usuario, requerimento=requerimento)
     except AcessoNegadoError:
         raise HTTPException(status_code=404, detail="Recurso não encontrado.") from None
-    except elegibilidade_service.ErroRequerimento as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from None
-
+    except elegibilidade_service.ErroRequerimento:
+        return RedirectResponse(
+            f"/requerimentos/{requerimento_id}?erro=pdf",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
     conteudo = pdf_service.ler_pdf(declaracao)
     return Response(
         content=conteudo,
