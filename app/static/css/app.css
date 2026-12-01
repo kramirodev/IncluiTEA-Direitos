@@ -206,3 +206,32 @@ a:hover { color: var(--link-hover); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- autenticação ---------- */
+.auth-shell {
+  min-height: 100dvh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--gutter);
+}
+.auth-cartao { width: 100%; max-width: 30rem; }
+.auth-marca { display: block; text-align: center; margin-bottom: var(--space-6); }
+.auth-rodape { max-width: 30rem; text-align: center; margin: 0; }
+
+.botao--largo { width: 100%; }
+
+fieldset { border: 0; padding: 0; margin: 0 0 var(--space-5); }
+legend {
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+.check { display: flex; gap: var(--space-3); align-items: flex-start; }
+.check input[type="checkbox"] {
+  width: 1.25rem; height: 1.25rem; min-height: 0;
+  margin-top: 0.2rem; flex: none; accent-color: var(--color-accent);
+}
+.check span { font-weight: var(--weight-regular); }
+

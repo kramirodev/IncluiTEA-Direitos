@@ -3,81 +3,62 @@
 
 {% block conteudo %}
 <h1>Criar conta do responsável</h1>
-<p>
-  Uma conta por família. A criança não tem login próprio: o acesso passa sempre
-  pelo responsável legal.
+<p class="secundario">
+  Uma conta por família. A criança não tem login próprio: o acesso passa sempre pelo
+  responsável legal.
 </p>
 
 {% if erro %}
-  <div role="alert" aria-live="assertive">
-    <p><strong>Não foi possível continuar.</strong> {{ erro }}</p>
+  <div class="alerta alerta--erro" role="alert" aria-live="assertive">
+    <strong>Não foi possível continuar.</strong> {{ erro }}
   </div>
 {% endif %}
 
 <form action="/cadastro" method="post" novalidate>
   <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
 
-  <p>
-    <label for="email">E-mail</label>
+  <label class="campo">
+    <span>E-mail</span>
     <input
-      id="email"
-      name="email"
-      type="email"
-      autocomplete="email"
-      inputmode="email"
-      maxlength="255"
-      required
-      value="{{ email }}"
+      id="email" name="email" type="email" autocomplete="email" inputmode="email"
+      maxlength="255" required value="{{ email }}"
       {% if erro %}aria-invalid="true" aria-describedby="erro-cadastro"{% endif %}
     >
-  </p>
+  </label>
 
-  <p>
-    <label for="senha">Senha</label>
+  <label class="campo">
+    <span>Senha</span>
     <input
-      id="senha"
-      name="senha"
-      type="password"
-      autocomplete="new-password"
-      minlength="12"
-      maxlength="128"
-      required
-      aria-describedby="dica-senha"
+      id="senha" name="senha" type="password" autocomplete="new-password"
+      minlength="12" maxlength="128" required aria-describedby="dica-senha"
     >
-    <small id="dica-senha">
-      Use pelo menos 12 caracteres. Uma frase longa é mais fácil de lembrar.
-    </small>
-  </p>
+    <small id="dica-senha">Use pelo menos 12 caracteres. Uma frase longa é mais fácil de lembrar.</small>
+  </label>
 
-  <p>
-    <label for="municipio">Município</label>
+  <label class="campo">
+    <span>Município</span>
     <input
-      id="municipio"
-      name="municipio"
-      type="text"
-      autocomplete="address-level2"
-      maxlength="120"
-      required
-      value="{{ municipio }}"
+      id="municipio" name="municipio" type="text" autocomplete="address-level2"
+      maxlength="120" required value="{{ municipio }}"
     >
     <small>O município orienta o encaminhamento local (UBS e CRAS).</small>
-  </p>
+  </label>
 
   <fieldset>
     <legend>Consentimento</legend>
-    <p>
+    <label class="check">
       <input id="aceite" name="aceite" type="checkbox" value="1" required>
-      <label for="aceite">
+      <span class="pequeno">
         Li e aceito o <a href="/termo">termo de consentimento</a> (versão {{ versao_termo }}).
         Sem este aceite, os dados da criança e da família não são armazenados.
-      </label>
-    </p>
+      </span>
+    </label>
   </fieldset>
 
-  {% if erro %}<p id="erro-cadastro">{{ erro }}</p>{% endif %}
-
-  <p><button type="submit">Criar conta</button></p>
+  <button type="submit" class="botao botao--largo">Criar conta</button>
 </form>
 
-<p>Já tem conta? <a href="/entrar">Entrar</a>.</p>
+<p class="pequeno secundario" style="margin-top: var(--space-5)">
+  Já tem conta? <a href="/entrar">Entrar</a>.
+</p>
 {% endblock %}

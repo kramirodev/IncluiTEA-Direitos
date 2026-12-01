@@ -5,27 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}IncluiTEA-Direitos{% endblock %}</title>
   <meta name="description" content="Assistente de rastreio e requerimento de direitos sociais para famílias atípicas.">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body>
-  <a href="#conteudo">Pular para o conteúdo</a>
-  <header>
-    <p><strong>IncluiTEA-Direitos</strong></p>
-    <nav aria-label="Navegação principal">
-      <a href="/entrar">Entrar</a>
-      <a href="/cadastro">Criar conta</a>
-      <a href="/termo">Termo de consentimento</a>
-    </nav>
-  </header>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-  <main id="conteudo">
-    {% block conteudo %}{% endblock %}
-  </main>
+  <main id="conteudo" class="auth-shell">
+    <div class="cartao auth-cartao">
+      <a class="marca auth-marca" href="/">Inclui<span>TEA</span>-Direitos</a>
+      {% block conteudo %}{% endblock %}
+    </div>
 
-  <footer>
-    <p>
-      Conteúdo orientativo. O sistema não diagnostica TEA, não substitui laudo
-      médico e não garante deferimento de benefício.
+    <p class="auth-rodape pequeno secundario">
+      Conteúdo orientativo. O sistema não diagnostica TEA, não substitui laudo médico
+      e não garante deferimento de benefício.
+      <a href="/termo">Termo de consentimento</a>.
     </p>
-  </footer>
+  </main>
 </body>
 </html>
