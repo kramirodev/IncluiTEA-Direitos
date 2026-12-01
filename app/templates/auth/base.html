@@ -12,9 +12,19 @@
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
   <main id="conteudo" class="auth-shell">
-    <div class="cartao auth-cartao">
-      <a class="marca auth-marca" href="/">Inclui<span>TEA</span>-Direitos</a>
-      {% block conteudo %}{% endblock %}
+    <div class="auth-palco">
+      <aside class="auth-hero" aria-hidden="true">
+        <div class="auth-hero__doc"><span></span><span></span><span></span><span></span></div>
+        <div class="auth-hero__texto">
+          <p>O direito existe. O caminho é que precisa ficar claro.</p>
+          <small>Checklist, prazos e documentos em um só lugar.</small>
+        </div>
+      </aside>
+
+      <div class="cartao auth-cartao">
+        <a class="marca auth-marca" href="/">Inclui<span>TEA</span>-Direitos</a>
+        {% block conteudo %}{% endblock %}
+      </div>
     </div>
 
     <p class="auth-rodape pequeno secundario">

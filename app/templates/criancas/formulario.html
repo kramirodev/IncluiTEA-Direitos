@@ -2,64 +2,49 @@
 {% block titulo %}{{ titulo }} — IncluiTEA-Direitos{% endblock %}
 
 {% block conteudo %}
-<p><a href="/familia">Voltar para a família</a></p>
+<a class="link-voltar" href="/familia">Voltar para a família</a>
+
+<p class="olho">Família</p>
 <h1>{{ titulo }}</h1>
-<p>
-  A criança não tem login próprio. O acesso passa sempre pelo responsável legal
-  da família (RN16). Guardamos apenas iniciais, nascimento e CID opcional (RN18).
+<p class="secundario">
+  A criança não tem login próprio: o acesso passa sempre pelo responsável legal.
+  Guardamos apenas iniciais, nascimento e CID opcional.
 </p>
 
 {% if erro %}
-  <div role="alert" aria-live="assertive">
-    <p><strong>Não foi possível salvar.</strong> {{ erro }}</p>
+  <div class="alerta alerta--erro" role="alert" aria-live="assertive">
+    <strong>Não foi possível salvar.</strong> {{ erro }}
   </div>
 {% endif %}
 
-<form action="{{ acao }}" method="post" novalidate>
+<form action="{{ acao }}" method="post" novalidate class="cartao">
   <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
 
-  <p>
-    <label for="iniciais">Iniciais da criança</label>
+  <label class="campo">
+    <span>Iniciais da criança</span>
     <input
-      id="iniciais"
-      name="iniciais"
-      type="text"
-      maxlength="20"
-      required
+      id="iniciais" name="iniciais" type="text" maxlength="20" required
       value="{{ valores.iniciais }}"
-      {% if erro %}aria-invalid="true" aria-describedby="dica-iniciais erro-crianca"{% else %}aria-describedby="dica-iniciais"{% endif %}
+      {% if erro %}aria-invalid="true" aria-describedby="dica-iniciais"{% else %}aria-describedby="dica-iniciais"{% endif %}
     >
     <small id="dica-iniciais">Exemplo: M.S. Não use o nome completo.</small>
-  </p>
+  </label>
 
-  <p>
-    <label for="data_nascimento">Data de nascimento</label>
-    <input
-      id="data_nascimento"
-      name="data_nascimento"
-      type="date"
-      required
-      value="{{ valores.data_nascimento }}"
-    >
-  </p>
+  <label class="campo">
+    <span>Data de nascimento</span>
+    <input id="data_nascimento" name="data_nascimento" type="date" required
+           value="{{ valores.data_nascimento }}">
+  </label>
 
-  <p>
-    <label for="cid">CID (opcional)</label>
-    <input
-      id="cid"
-      name="cid"
-      type="text"
-      maxlength="20"
-      value="{{ valores.cid }}"
-      aria-describedby="dica-cid"
-    >
+  <label class="campo">
+    <span>CID (opcional)</span>
+    <input id="cid" name="cid" type="text" maxlength="20" value="{{ valores.cid }}"
+           aria-describedby="dica-cid">
     <small id="dica-cid">
       O laudo e o CID são opcionais no cadastro. A exigência de laudo vem da regra do benefício.
     </small>
-  </p>
+  </label>
 
-  {% if erro %}<p id="erro-crianca">{{ erro }}</p>{% endif %}
-
-  <p><button type="submit">Salvar criança</button></p>
+  <button type="submit" class="botao botao--largo">Salvar criança</button>
 </form>
 {% endblock %}

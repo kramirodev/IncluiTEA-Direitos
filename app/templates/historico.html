@@ -1,0 +1,69 @@
+{% extends "interno/base.html" %}
+{% block titulo %}Histórico — IncluiTEA-Direitos{% endblock %}
+
+{% block conteudo %}
+<a class="link-voltar" href="/painel">Voltar ao painel</a>
+
+<p class="olho">Acompanhamento</p>
+<h1>Histórico</h1>
+<p class="secundario">
+  Tudo o que aconteceu com os pedidos desta família: abertura, avaliação, documentos e PDF.
+  O histórico não pode ser editado.
+</p>
+
+{% if not requerimentos %}
+  <div class="vazio">
+    <h2>Nenhum pedido ainda</h2>
+    <p>Quando você começar um pedido, cada etapa aparece aqui com data e status.</p>
+    <a class="botao" href="/painel">Ir para o painel</a>
+  </div>
+{% else %}
+  <section class="cartao" aria-labelledby="eventos">
+    <h2 id="eventos">Linha do tempo</h2>
+    {% if eventos %}
+      <ul class="lista">
+        {% for evento in eventos %}
+          {% set req = por_id.get(evento.requerimento_id) %}
+          <li>
+            <span class="marca-check {% if evento.tipo.value == 'INDEFERIMENTO' %}marca-check--pendente{% else %}marca-check--ok{% endif %}" aria-hidden="true">
+              {% if evento.tipo.value == 'INDEFERIMENTO' %}!{% else %}•{% endif %}
+            </span>
+            <span class="lista__texto">
+              <strong>{{ rotulos_evento.get(evento.tipo.value, evento.tipo.value) }}</strong>
+              <span class="pequeno secundario">
+                {{ evento.ocorrido_em | data }}
+                {% if req %} · {{ req.beneficio.nome }} · {{ req.crianca.iniciais }}{% endif %}
+                {% if evento.status_novo %} · {{ rotulos.get(evento.status_novo.value, evento.status_novo.value) }}{% endif %}
+              </span>
+            </span>
+            {% if req %}
+              <a class="pequeno" href="/requerimentos/{{ req.id }}">Abrir</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="secundario">Nenhum evento registrado ainda.</p>
+    {% endif %}
+  </section>
+
+  <section class="cartao" aria-labelledby="pedidos">
+    <h2 id="pedidos">Pedidos</h2>
+    <ul class="lista">
+      {% for req in requerimentos %}
+        <li>
+          <span class="lista__texto">
+            <strong>{{ req.beneficio.nome }}</strong>
+            <span class="pequeno secundario">
+              {{ req.crianca.iniciais }} · aberto em {{ req.criado_em | data }}
+            </span>
+          </span>
+          <span class="selo {% if req.status.value == 'CONCLUIDO' %}selo--ok{% elif req.status.value == 'INDEFERIDO' %}selo--erro{% else %}selo--atencao{% endif %}">
+            {{ rotulos.get(req.status.value, req.status.value) }}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% endblock %}

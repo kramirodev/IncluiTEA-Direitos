@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_db
 from app.core.security import CSRF_FORM_FIELD, exigir_csrf, obter_token_csrf
 from app.core.templates import templates
-from app.models import Beneficio, Usuario
+from app.models import Beneficio, EventoRequerimento, Usuario
 from app.routers.auth import UsuarioLogado
 from app.services import elegibilidade as elegibilidade_service
 from app.services import familia as familia_service
@@ -32,6 +32,16 @@ _ROTULOS = {
     "CONCLUIDO": "Pronto para protocolar",
     "DEFERIDO": "Aprovado (deferido)",
     "INDEFERIDO": "Negado (indeferido)",
+}
+
+_ROTULOS_EVENTO = {
+    "CRIACAO": "Pedido aberto",
+    "AVALIACAO": "Elegibilidade avaliada",
+    "EMISSAO_PDF": "PDF emitido",
+    "MUDANCA_STATUS": "Status alterado",
+    "INDEFERIMENTO": "Pedido negado",
+    "RECURSO": "Recurso registrado",
+    "EXCLUSAO": "Dados excluídos",
 }
 
 
@@ -193,4 +203,39 @@ def baixar_pdf(
         content=conteudo,
         media_type="application/pdf",
         headers={"Content-Disposition": 'attachment; filename="declaracao.pdf"'},
+    )
+
+
+@router.get("/historico", response_class=HTMLResponse, summary="Histórico de pedidos")
+def historico(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    usuario: UsuarioLogado,
+) -> HTMLResponse:
+    familia = _familia(db, usuario)
+    requerimentos = elegibilidade_service.listar_requerimentos(
+        db, usuario=usuario, familia_id=familia.id
+    )
+    ids = [requerimento.id for requerimento in requerimentos]
+    eventos: list[EventoRequerimento] = []
+    if ids:
+        eventos = list(
+            db.scalars(
+                select(EventoRequerimento)
+                .where(EventoRequerimento.requerimento_id.in_(ids))
+                .order_by(EventoRequerimento.ocorrido_em.desc())
+            ).all()
+        )
+    return templates.TemplateResponse(
+        request,
+        "historico.html",
+        _contexto(
+            request, usuario,
+            familia=familia,
+            requerimentos=requerimentos,
+            eventos=eventos,
+            por_id={r.id: r for r in requerimentos},
+            rotulos_evento=_ROTULOS_EVENTO,
+            rotulos=_ROTULOS,
+        ),
     )

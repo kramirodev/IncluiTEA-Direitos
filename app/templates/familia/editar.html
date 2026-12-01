@@ -2,83 +2,66 @@
 {% block titulo %}Minha família — IncluiTEA-Direitos{% endblock %}
 
 {% block conteudo %}
+<a class="link-voltar" href="/painel">Voltar ao painel</a>
+
+<p class="olho">Cadastro</p>
 <h1>Minha família</h1>
-<p>
+<p class="secundario">
   O município é obrigatório: ele orienta o encaminhamento local para UBS e CRAS.
-  O sistema não afirma disponibilidade local de terapia (RN19).
+  O sistema não afirma disponibilidade local de terapia.
 </p>
 
 {% if erro %}
-  <div role="alert" aria-live="assertive">
-    <p><strong>Não foi possível salvar.</strong> {{ erro }}</p>
+  <div class="alerta alerta--erro" role="alert" aria-live="assertive">
+    <strong>Não foi possível salvar.</strong> {{ erro }}
   </div>
 {% endif %}
 
-<form action="/familia" method="post" novalidate>
+<form action="/familia" method="post" novalidate class="cartao">
   <input type="hidden" name="{{ csrf_field }}" value="{{ csrf_token }}">
 
-  <p>
-    <label for="municipio">Município</label>
-    <input
-      id="municipio"
-      name="municipio"
-      type="text"
-      autocomplete="address-level2"
-      maxlength="120"
-      required
-      value="{{ valores.municipio }}"
-      {% if erro %}aria-invalid="true" aria-describedby="erro-familia"{% endif %}
-    >
-  </p>
+  <label class="campo">
+    <span>Município</span>
+    <input id="municipio" name="municipio" type="text" autocomplete="address-level2"
+           maxlength="120" required value="{{ valores.municipio }}"
+           {% if erro %}aria-invalid="true"{% endif %}>
+  </label>
 
-  <p>
-    <label for="renda_mensal">Renda mensal da família (opcional)</label>
-    <input
-      id="renda_mensal"
-      name="renda_mensal"
-      type="text"
-      inputmode="decimal"
-      value="{{ valores.renda_mensal }}"
-      aria-describedby="dica-renda"
-    >
-    <small id="dica-renda">Use o valor em reais, como 1200,00. Serve para a renda por pessoa (RN02).</small>
-  </p>
+  <label class="campo">
+    <span>Renda mensal da família (opcional)</span>
+    <input id="renda_mensal" name="renda_mensal" type="text" inputmode="decimal"
+           value="{{ valores.renda_mensal }}" aria-describedby="dica-renda">
+    <small id="dica-renda">Use o valor em reais, como 1200,00. Serve para a renda por pessoa.</small>
+  </label>
 
-  <p>
-    <label for="num_membros">Quantas pessoas vivem da renda? (opcional)</label>
-    <input
-      id="num_membros"
-      name="num_membros"
-      type="number"
-      min="1"
-      max="50"
-      inputmode="numeric"
-      value="{{ valores.num_membros }}"
-    >
-  </p>
+  <label class="campo">
+    <span>Quantas pessoas vivem da renda? (opcional)</span>
+    <input id="num_membros" name="num_membros" type="number" min="1" max="50"
+           inputmode="numeric" value="{{ valores.num_membros }}">
+  </label>
 
-  {% if erro %}<p id="erro-familia">{{ erro }}</p>{% endif %}
-
-  <p><button type="submit">Salvar família</button></p>
+  <button type="submit" class="botao botao--largo">Salvar família</button>
 </form>
 
-<section aria-labelledby="titulo-criancas">
-  <h2 id="titulo-criancas">Crianças</h2>
+<section class="cartao" aria-labelledby="titulo-criancas">
+  <div class="cartao__topo">
+    <h2 class="cartao__titulo" id="titulo-criancas">Crianças</h2>
+    <a class="botao botao--secundario" href="/criancas/nova">Cadastrar criança</a>
+  </div>
   {% if criancas %}
-    <ul>
+    <ul class="lista">
       {% for crianca in criancas %}
         <li>
-          <strong>{{ crianca.iniciais }}</strong> —
-          nascimento {{ crianca.data_nascimento|data }}
-          · <a href="/criancas/{{ crianca.id }}/editar">Editar</a>
+          <span class="lista__texto">
+            <strong>{{ crianca.iniciais }}</strong>
+            <span class="pequeno secundario">nascimento {{ crianca.data_nascimento | data }}</span>
+          </span>
+          <a class="pequeno" href="/criancas/{{ crianca.id }}/editar">Editar</a>
         </li>
       {% endfor %}
     </ul>
   {% else %}
-    <p>Nenhuma criança cadastrada ainda. Você pode cadastrar quando precisar.</p>
+    <p class="secundario">Nenhuma criança cadastrada ainda.</p>
   {% endif %}
-  <p><a href="/criancas/nova">Cadastrar criança</a></p>
 </section>
-
-<p><a href="/documentos">Ver documentos</a></p>
 {% endblock %}
