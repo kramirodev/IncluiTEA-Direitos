@@ -1,14 +1,14 @@
 # Diagrama de Classes - IncluiTEA-Direitos
 
 Versão: 1.0. Data: 2026-12-01. Responsável: analista de sistemas.
-Fontes: docs/01-requisitos/regras-de-negocio.md (RN01 a RN19), docs/01-requisitos/requisitos-funcionais.md (RF01 a RF18), docs/01-requisitos/requisitos-nao-funcionais.md, docs/04-adr/ADR-001-arquitetura.md e docs/04-adr/ADR-002-decisoes-de-escopo.md.
+Fontes: docs/01-requisitos/regras-de-negocio.md (RN01 a RN19), docs/01-requisitos/requisitos-funcionais.md (RF01 a RF18), docs/01-requisitos/requisitos-nao-funcionais.md, docs/04-adr/ADR-001-arquitetura.md, docs/04-adr/ADR-002-decisoes-de-escopo.md e docs/04-adr/ADR-003-decisoes-de-modelagem.md.
 Formato: diagrama Mermaid versionado como texto; nomes de classe iguais aos nomes de tabela que o backend utiliza.
 
 ## 1. Convenções
 
-- O modelo tem 27 classes, distribuídas em seis grupos: Identidade e Acesso, Família, Documentação, Direitos, Execução do Requerimento e Infraestrutura.
+- O modelo tem 28 classes, distribuídas em seis grupos: Identidade e Acesso, Família, Documentação, Direitos, Execução do Requerimento e Infraestrutura.
 - Nome de classe é o nome de entidade do backend; a tabela correspondente usa o plural já fixado na ADR-001 (usuarios, familias, beneficios, criterios_elegibilidade), sem sufixo de ORM. As exceções estão declaradas abaixo e justificadas no texto.
-- Perfil é uma enumeração persistida na coluna usuarios.papel. Sessao é um objeto de valor do cookie assinado, não uma tabela. As seis subclasses de Documento usam herança de tabela única no DER. GeradorPDF, ServicoElegibilidade e ArmazenamentoArquivo são serviços sem persistência.
+- Perfil é uma enumeração persistida na coluna usuarios.papel. Sessao é um objeto de valor do cookie assinado, não uma tabela. As seis subclasses de Documento usam herança de tabela única no DER. ModeloDocumento é uma entidade persistida com tabela própria. GeradorPDF, ServicoElegibilidade e ArmazenamentoArquivo são serviços sem persistência.
 - Multiplicidades seguem a notação do Mermaid: 1, *, 0..1. Relação sem seta indica associação; seta tracejada indica dependência de serviço.
 - Enumerações do domínio: Papel (CUIDADOR, ADMIN); StatusRequerimento (RASCUNHO, PENDENTE, EM_ANALISE, CONCLUIDO, DEFERIDO, INDEFERIDO); StatusDocumento (PENDENTE, VALIDO, VENCIDO, REJEITADO); StatusItem (PENDENTE, OK, DISPENSADO); StatusAvaliacao (ELEGIVEL, NAO_ELEGIVEL, PENDENTE); StatusVersao (RASCUNHO, VIGENTE, ENCERRADA); StatusConsentimento (ACEITO, REVOGADO); TipoEvento (CRIACAO, AVALIACAO, EMISSAO_PDF, MUDANCA_STATUS, INDEFERIMENTO, RECURSO, EXCLUSAO).
 
@@ -112,6 +112,17 @@ classDiagram
     class Cpf {
         +String identificador_criptografado
     }
+    class ModeloDocumento {
+        +UUID id
+        +String tipo
+        +int versao
+        +String conteudo
+        +Date vigencia_inicio
+        +bool ativo
+        +DateTime criado_em
+        +vigente_em(data)
+    }
+
     class Beneficio {
         +UUID id
         +String codigo
@@ -214,6 +225,8 @@ classDiagram
         +UUID id
         +UUID requerimento_id
         +UUID versao_regra_id
+        +UUID modelo_id
+        +int modelo_versao
         +String caminho_arquivo
         +String hash_arquivo
         +DateTime gerado_em
@@ -293,6 +306,7 @@ classDiagram
     Requerimento "1" --> "*" ItemChecklist : lista
     Documento "0..1" --> "*" ItemChecklist : evidencia
     Requerimento "1" --> "*" Declaracao : emite
+    ModeloDocumento "1" --> "*" Declaracao : versiona
     Requerimento "1" --> "*" EventoRequerimento : registra
     ServicoElegibilidade ..> VersaoRegra : le
     ServicoElegibilidade ..> AvaliacaoElegibilidade : produz
@@ -315,7 +329,7 @@ Familia representa o núcleo familiar e é a unidade de autorização por recurs
 
 ### 3.3 Documentação
 
-Documento é a classe abstrata que concentra identidade, tipo, status, emissor, datas, validade e localização do arquivo. As seis subclasses são LaudoMedico, ComprovanteResidencia, ComprovanteCadUnico, CartaoSus, DocumentoFoto e Cpf; no DER elas compartilham a tabela documentos com o discriminador tipo, solução de tabela única explicada em der.md. A especialização LaudoMedico usa as colunas cifradas cid_criptografado e observacoes_criptografadas; CartaoSus e Cpf usam identificador_criptografado. As colunas específicas ficam na tabela documentos por causa da herança de tabela única. O método valido_em implementa RN15, e o status PENDENTE, VALIDO, VENCIDO ou REJEITADO alimenta o checklist. O grupo realiza RN03, RN04, RN08, RN11, RN15 e RN18, atende RF07 e depende de RNF04 para a criptografia em repouso.
+Documento é a classe abstrata que concentra identidade, tipo, status, emissor, datas, validade e localização do arquivo. As seis subclasses são LaudoMedico, ComprovanteResidencia, ComprovanteCadUnico, CartaoSus, DocumentoFoto e Cpf; no DER elas compartilham a tabela documentos com o discriminador tipo, solução de tabela única explicada em der.md. A especialização LaudoMedico usa as colunas cifradas cid_criptografado e observacoes_criptografadas; CartaoSus e Cpf usam identificador_criptografado. As colunas específicas ficam na tabela documentos por causa da herança de tabela única. O método valido_em implementa RN15, e o status PENDENTE, VALIDO, VENCIDO ou REJEITADO alimenta o checklist. ModeloDocumento guarda o modelo versionado de RF17, com tipo, versão, conteúdo, vigência e ativo; Declaracao registra o modelo_id e a modelo_versao aplicados. O grupo realiza RN03, RN04, RN08, RN11, RN12, RN15 e RN18, atende RF07 e RF17 e depende de RNF04 para a criptografia em repouso.
 
 ### 3.4 Direitos
 
@@ -323,15 +337,15 @@ Beneficio descreve o direito requerível, com código, nome, descrição, indica
 
 ### 3.5 Execução do Requerimento
 
-Requerimento é a classe central da execução: liga família, criança, benefício e a versão da regra congelada no momento da abertura. O status percorre RASCUNHO, PENDENTE, EM_ANALISE, CONCLUIDO, DEFERIDO e INDEFERIDO; a unicidade do requerimento ativo por criança e benefício é garantida no banco por índice parcial, conforme RN01. O campo data_limite_recurso é calculado no indeferimento a partir do parâmetro de prazo da versão vigente, como exige RN10. AvaliacaoElegibilidade e ResultadoCriterio registram a versão, o usuário, a data e o resultado por critério, tornando a avaliação reproduzível e auditável (RN14). O template do checklist é derivado dos critérios da versão que referenciam um tipo de documento; ItemChecklist é a materialização por requerimento, guardando a evidência em documento_id, o órgão de destino e o ponto de atenção padrão herdados do benefício, sem afirmar disponibilidade local (RN04, RN05, RN15 e RN19). Declaracao registra o PDF gerado, seu hash e a versão citada; EventoRequerimento forma a linha do tempo de criação, avaliação, emissão, decisão e recurso. O grupo atende RF06, RF08, RF09, RF10, RF11, RF12, RF13 e RF18.
+Requerimento é a classe central da execução: liga família, criança, benefício e a versão da regra congelada no momento da abertura. O status percorre RASCUNHO, PENDENTE, EM_ANALISE, CONCLUIDO, DEFERIDO e INDEFERIDO; a unicidade do requerimento ativo por criança e benefício é garantida no banco por índice parcial, conforme RN01. O campo data_limite_recurso é calculado no indeferimento a partir do parâmetro de prazo da versão vigente, como exige RN10. AvaliacaoElegibilidade e ResultadoCriterio registram a versão, o usuário, a data e o resultado por critério, tornando a avaliação reproduzível e auditável (RN14). O template do checklist é derivado dos critérios da versão que referenciam um tipo de documento; ItemChecklist é a materialização por requerimento, guardando a evidência em documento_id, o órgão de destino e o ponto de atenção padrão herdados do benefício, sem afirmar disponibilidade local (RN04, RN05, RN15 e RN19). Declaracao registra o PDF gerado, seu hash, a versão da regra e o modelo aplicado; EventoRequerimento forma a linha do tempo de criação, avaliação, emissão, decisão e recurso. O grupo atende RF06, RF08, RF09, RF10, RF11, RF12, RF13 e RF18.
 
 ### 3.6 Infraestrutura
 
-GeradorPDF, ServicoElegibilidade e ArmazenamentoArquivo são serviços de domínio sem tabela própria. ServicoElegibilidade interpreta critérios e parâmetros da versão, sem conhecer o nome de nenhum benefício, e produz AvaliacaoElegibilidade com resultados por critério (RN02, RN03, RN13 e RN14). GeradorPDF aplica o aviso orientativo e o snapshot da versão no PDF (RN05, RN06 e RN12) e usa os modelos versionados de RF17. ArmazenamentoArquivo valida tipo real e tamanho, renomeia o arquivo com identificador aleatório e o mantém fora de diretório público (RN11). Auditoria é a única classe persistente do grupo: registra login, acesso negado, exportação, exclusão e ação administrativa sem PII, atendendo RN08, RN09 e RN17 e a verificação de RNF12.
+GeradorPDF, ServicoElegibilidade e ArmazenamentoArquivo são serviços de domínio sem tabela própria. ServicoElegibilidade interpreta critérios e parâmetros da versão, sem conhecer o nome de nenhum benefício, e produz AvaliacaoElegibilidade com resultados por critério (RN02, RN03, RN13 e RN14). GeradorPDF aplica o aviso orientativo e o snapshot da versão no PDF (RN05, RN06 e RN12) e usa o ModeloDocumento vigente de RF17. ArmazenamentoArquivo valida tipo real e tamanho, renomeia o arquivo com identificador aleatório e o mantém fora de diretório público (RN11). Auditoria é a única classe persistente do grupo: registra login, acesso negado, exportação, exclusão e ação administrativa sem PII, atendendo RN08, RN09 e RN17 e a verificação de RNF12.
 
 ### 3.7 Coerência com o DER
 
-As 27 classes viram 16 tabelas. Perfil vira a coluna usuarios.papel; Sessao não é persistida; as seis subclasses de Documento compartilham documentos com o discriminador tipo; GeradorPDF, ServicoElegibilidade e ArmazenamentoArquivo não têm tabela; Auditoria tem tabela própria. Essa correspondência está detalhada em der.md e respeita a decisão D2, que veda recurso exclusivo de PostgreSQL na v1. Nenhum atributo usa JSONB: listas e estruturas variáveis são normalizadas ou gravadas como texto controlado.
+As 28 classes viram 17 tabelas. Perfil vira a coluna usuarios.papel; Sessao não é persistida; as seis subclasses de Documento compartilham documentos com o discriminador tipo; ModeloDocumento tem tabela própria; GeradorPDF, ServicoElegibilidade e ArmazenamentoArquivo não têm tabela; Auditoria tem tabela própria. Essa correspondência está detalhada em der.md e respeita a decisão D2, que veda recurso exclusivo de PostgreSQL na v1. Nenhum atributo usa JSONB: listas e estruturas variáveis são normalizadas ou gravadas como texto controlado.
 
 ### 3.8 Cobertura das regras
 
@@ -354,6 +368,7 @@ A tabela abaixo amarra cada classe às regras e aos requisitos que ela realiza. 
 | CartaoSus | Documentação | RN11, RN18 | RF07 |
 | DocumentoFoto | Documentação | RN11 | RF07 |
 | Cpf | Documentação | RN11, RN18 | RF07 |
+| ModeloDocumento | Documentação | RN12 | RF17 |
 | Beneficio | Direitos | RN12, RN13, RN19 | RF06, RF16 |
 | VersaoRegra | Direitos | RN06, RN13, RN14 | RF08, RF16, RF18 |
 | CriterioElegibilidade | Direitos | RN02, RN03, RN13, RN14 | RF08, RF16 |
@@ -372,5 +387,4 @@ A tabela abaixo amarra cada classe às regras e aos requisitos que ela realiza. 
 ## 5. Dúvidas em aberto
 
 - Consentimento por família ou por criança: o modelo aceita crianca_id opcional, mas não decide se um único termo cobre todas as crianças da família. Se a resposta for por criança, o campo passa a obrigatório e a relação com Crianca muda no DER.
-- Modelos de documento de RF17: não há classe ModeloDocumento na lista de 27. A v1 trata os modelos como arquivos versionados no repositório, e Declaracao guarda a versão aplicada. Se o admin precisar editar modelos pela interface, será necessária uma nova entidade e uma nova tabela.
 - Sessões ativas: Sessao é apenas o cookie assinado, sem tabela. Se o produto precisar listar dispositivos conectados ou encerrar sessão individualmente, será necessário um armazenamento de sessões no servidor, o que altera a decisão D5.

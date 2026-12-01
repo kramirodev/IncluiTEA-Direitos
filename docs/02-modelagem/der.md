@@ -1,12 +1,12 @@
 # DER e Dicionário de Dados - IncluiTEA-Direitos
 
 Versão: 1.0. Data: 2026-12-01. Responsável: analista de sistemas.
-Fontes: docs/02-modelagem/classes.md, docs/01-requisitos/regras-de-negocio.md (RN01 a RN19), docs/01-requisitos/requisitos-funcionais.md (RF01 a RF18), docs/01-requisitos/requisitos-nao-funcionais.md, docs/04-adr/ADR-001-arquitetura.md e docs/04-adr/ADR-002-decisoes-de-escopo.md.
+Fontes: docs/02-modelagem/classes.md, docs/01-requisitos/regras-de-negocio.md (RN01 a RN19), docs/01-requisitos/requisitos-funcionais.md (RF01 a RF18), docs/01-requisitos/requisitos-nao-funcionais.md, docs/04-adr/ADR-001-arquitetura.md, docs/04-adr/ADR-002-decisoes-de-escopo.md e docs/04-adr/ADR-003-decisoes-de-modelagem.md.
 Formato: diagrama ER em Mermaid versionado como texto e dicionário de dados em tabela.
 
 ## 1. Convenções
 
-- O modelo físico tem 16 tabelas. As 27 classes de classes.md viram 16 tabelas porque Perfil é coluna enumerada, Sessao não é persistida, as seis subclasses de Documento usam herança de tabela única e os três serviços de infraestrutura não têm persistência.
+- O modelo físico tem 17 tabelas. As 28 classes de classes.md viram 17 tabelas porque Perfil é coluna enumerada, Sessao não é persistida, as seis subclasses de Documento usam herança de tabela única e os três serviços de infraestrutura não têm persistência; ModeloDocumento é tabela própria.
 - A tabela auditoria mantém o singular por ser nome não contável; as demais tabelas usam plural.
 - A tabela documentos usa o discriminador tipo para representar LaudoMedico, ComprovanteResidencia, ComprovanteCadUnico, CartaoSus, DocumentoFoto e Cpf. As colunas específicas de cada especialização ficam nulas quando não se aplicam.
 - Enumerações são gravadas como varchar com verificação na aplicação e restrição no banco quando o SGBD permitir. Os valores estão em classes.md, seção 1.
@@ -170,10 +170,22 @@ erDiagram
         datetime atualizado_em
     }
 
+    modelos_documento {
+        uuid id PK
+        string tipo
+        int versao
+        text conteudo
+        date vigencia_inicio
+        bool ativo
+        datetime criado_em
+    }
+
     declaracoes {
         uuid id PK
         uuid requerimento_id FK
         uuid versao_regra_id FK
+        uuid modelo_id FK
+        int modelo_versao
         string caminho_arquivo
         string hash_arquivo
         datetime gerado_em
@@ -226,6 +238,7 @@ erDiagram
     requerimentos ||--o{ itens_checklist : lista
     documentos |o--o{ itens_checklist : evidencia
     requerimentos ||--o{ declaracoes : emite
+    modelos_documento ||--o{ declaracoes : versiona
     usuarios |o--o{ declaracoes : gera
     requerimentos ||--o{ eventos_requerimento : registra
     usuarios |o--o{ eventos_requerimento : registra
@@ -240,7 +253,7 @@ A regra é garantida por índice parcial único em requerimentos, nos campos cri
 
 ### 3.2 Snapshot da versão da regra (RN06)
 
-Requerimento, avaliacoes_elegibilidade e declaracoes guardam versao_regra_id. O vínculo é imutável: reavaliar cria nova avaliacao_elegibilidade e novos resultados_criterio, sem alterar o registro anterior. O PDF gerado cita a versão e o período de vigência, o que permite reconstruir a decisão mesmo depois de o benefício mudar.
+Requerimento, avaliacoes_elegibilidade e declaracoes guardam versao_regra_id. Declaracao guarda ainda modelo_id e modelo_versao, para rastrear o modelo de RF17 aplicado. O vínculo é imutável: reavaliar cria nova avaliacao_elegibilidade e novos resultados_criterio, sem alterar o registro anterior. O PDF gerado cita a versão e o período de vigência, o que permite reconstruir a decisão mesmo depois de o benefício mudar.
 
 ### 3.3 Criptografia de CID e laudo (RNF04)
 
@@ -257,6 +270,10 @@ familias.municipio é obrigatório. beneficios.orgao é obrigatório e é a úni
 ### 3.6 Decisões D10, D11 e D12
 
 D10: criancas guarda iniciais e data de nascimento, não o nome completo; a declaração é modelo para preenchimento. D11: não há tabela de compartilhamento; a exportação de RF14 usa os dados da própria família. D12: não há tabela nem rota de reset administrativo; o fallback é procedimento de CLI auditado. A tabela auditoria registra o evento sem PII.
+
+### 3.7 Modelo de documento versionado (D15)
+
+A tabela modelos_documento guarda tipo, versao, conteudo, vigencia_inicio, ativo e criado_em. A declaracao registra modelo_id e modelo_versao, além de versao_regra_id, para que o PDF continue rastreável depois da publicação de um modelo novo. A unicidade de tipo e versao é garantida por índice; a seleção do modelo ativo é feita pelo serviço de geração.
 
 ## 4. Dicionário de dados
 
@@ -317,6 +334,13 @@ A coluna Origem LGPD usa a classificação operacional do projeto: sensível par
 | beneficios | descricao | text | Não | Não sensível (metadado) |
 | beneficios | ativo | boolean | Sim | Não sensível (metadado) |
 | beneficios | criado_em | timestamptz | Sim | Não sensível (metadado) |
+| modelos_documento | id | uuid | Sim | Não sensível (identificador) |
+| modelos_documento | tipo | varchar(40) | Sim | Não sensível (metadado) |
+| modelos_documento | versao | int | Sim | Não sensível (metadado) |
+| modelos_documento | conteudo | text | Sim | Não sensível (metadado) |
+| modelos_documento | vigencia_inicio | date | Sim | Não sensível (metadado) |
+| modelos_documento | ativo | boolean | Sim | Não sensível (metadado) |
+| modelos_documento | criado_em | timestamptz | Sim | Não sensível (metadado) |
 | versoes_regra | id | uuid | Sim | Não sensível (identificador) |
 | versoes_regra | beneficio_id | uuid | Sim | Não sensível (identificador) |
 | versoes_regra | numero | int | Sim | Não sensível (metadado) |
@@ -380,6 +404,8 @@ A coluna Origem LGPD usa a classificação operacional do projeto: sensível par
 | declaracoes | id | uuid | Sim | Não sensível (identificador) |
 | declaracoes | requerimento_id | uuid | Sim | Não sensível (identificador) |
 | declaracoes | versao_regra_id | uuid | Sim | Não sensível (identificador) |
+| declaracoes | modelo_id | uuid | Sim | Não sensível (identificador) |
+| declaracoes | modelo_versao | int | Sim | Não sensível (metadado) |
 | declaracoes | caminho_arquivo | varchar(255) | Sim | Não sensível (metadado) |
 | declaracoes | hash_arquivo | varchar(64) | Sim | Não sensível (metadado) |
 | declaracoes | gerado_em | timestamptz | Sim | Não sensível (metadado) |
@@ -407,6 +433,7 @@ A coluna Origem LGPD usa a classificação operacional do projeto: sensível par
 |---|---|---|---|---|
 | ux_usuarios_email | usuarios | email | único | login e unicidade de conta |
 | ux_beneficios_codigo | beneficios | codigo | único | identificação estável do benefício |
+| ux_modelos_documento_tipo_versao | modelos_documento | tipo, versao | único | D15, uma versão por tipo de modelo |
 | ux_versoes_regra_beneficio_numero | versoes_regra | beneficio_id, numero | único | RN13 |
 | ux_versoes_regra_vigente | versoes_regra | beneficio_id, status parcial para VIGENTE | parcial único | RN13, uma versão vigente por benefício |
 | ux_parametros_versao_chave | parametros | versao_regra_id, chave | único | leitura determinística do parâmetro |
@@ -423,4 +450,3 @@ A coluna Origem LGPD usa a classificação operacional do projeto: sensível par
 
 - Consentimento por família ou por criança: consentimentos.crianca_id é opcional. Se a decisão for por criança, o campo passa a obrigatório e a relação com criancas muda de zero ou um para um.
 - Retenção de auditoria e de eventos: RNF12 e RNF05 exigem política documentada, mas o prazo não foi definido. Sem ele, não é possível fechar a rotina de expurgo.
-- Modelos de RF17: não há tabela de modelos de documento. Os modelos são arquivos versionados e a versão aplicada fica em declaracoes. Se o admin precisar editá-los pela interface, será necessária uma nova tabela e uma nova classe.
